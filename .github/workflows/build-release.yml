@@ -33,6 +33,7 @@ jobs:
           cp -r /tmp/tmpwrap/android/gradle android/
           cp /tmp/tmpwrap/android/gradlew android/
           chmod +x android/gradlew
+          sed -i "s/gradle-7.6.3-all.zip/gradle-8.7-all.zip/" android/gradle/wrapper/gradle-wrapper.properties
 
       - name: Decode keystore tanda tangan
         run: |
