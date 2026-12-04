@@ -1,0 +1,27 @@
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+
+# Android / Gradle
+android/.gradle/
+android/local.properties
+android/app/release/
+android/captures/
+*.iml
+.idea/
+
+# iOS / macOS
+ios/Flutter/.last_built
+ios/Pods/
+ios/.symlinks/
+macos/Flutter/.last_built
+
+# Lain
+*.apk
+*.aab
+web/index.html
