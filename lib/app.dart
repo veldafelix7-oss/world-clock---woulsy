@@ -85,7 +85,7 @@ ThemeData _woulsyTheme(SettingsProvider settings, {required bool dark}) => Theme
     dayPeriodColor: settings.clockAccent.withOpacity(.16), dayPeriodTextColor: dark ? Colors.white : const Color(0xFF263044),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30), side: BorderSide(color: Colors.white.withOpacity(.5))),
   ),
-  dialogTheme: DialogThemeData(
+  dialogTheme: DialogTheme(
     backgroundColor: dark ? const Color(0xFF20242C).withOpacity(.97) : const Color(0xFFF8F8FD).withOpacity(.97),
     surfaceTintColor: Colors.transparent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30), side: BorderSide(color: Colors.white.withOpacity(.55))),
   ),

@@ -78,30 +78,68 @@ class _SectionTitle extends StatelessWidget {
 }
 
 class _ChoiceCard extends StatelessWidget {
-  final String title, value; final List<String> values, labels; final ValueChanged<String> onChanged; final bool compact;
+  final String title, value;
+  final List<String> values, labels;
+  final ValueChanged<String> onChanged;
+  final bool compact;
   const _ChoiceCard({required this.title, required this.value, required this.values, required this.labels, required this.onChanged, this.compact = false});
-  @override Widget build(BuildContext context) {
-    final s = context.watch<SettingsProvider>(); final dark = Theme.of(context).brightness == Brightness.dark;
-    final selectedLabel = labels.isEmpty ? value : labels[values.indexOf(value) < 0 ? 0 : values.indexOf(value)];
-    return Padding(padding: const EdgeInsets.only(bottom: 8), child: GlassCard(onTap: values.isEmpty ? null : () => showModalBottomSheet<void>(
-      context: context, backgroundColor: Colors.transparent, isScrollControlled: true,
-      builder: (ctx) => Padding(padding: const EdgeInsets.fromLTRB(14, 0, 14, 24), child: ClipRRect(
-        borderRadius: BorderRadius.circular(30), child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22), child: Container(
-          decoration: BoxDecoration(color: (dark ? const Color(0xFF20242C) : const Color(0xFFF8F8FC)).withOpacity(.94), border: Border.all(color: Colors.white.withOpacity(.65)), borderRadius: BorderRadius.circular(30)),
-          child: SafeArea(top: false, child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const SizedBox(height: 10), Container(width: 38, height: 4, decoration: BoxDecoration(color: Colors.grey.withOpacity(.4), borderRadius: BorderRadius.circular(4))),
-            Padding(padding: const EdgeInsets.all(16), child: Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700))),
-            ...List.generate(values.length, (i) => ListTile(
-              title: Text(labels[i]), trailing: values[i] == value ? Icon(Icons.check_circle, color: s.clockAccent) : null,
-              onTap: () { onChanged(values[i]); Navigator.pop(ctx); },
-            )), const SizedBox(height: 8),
-          ])),
-        )),
-      )),
-      child: Padding(padding: EdgeInsets.symmetric(vertical: compact ? 4 : 12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor)), const SizedBox(height: 4),
-        Row(children: [Expanded(child: Text(selectedLabel, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))), Icon(Icons.expand_more, color: Theme.of(context).hintColor)]),
-      ]))));
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final index = values.indexOf(value);
+    final selectedLabel = labels.isEmpty ? value : labels[index < 0 ? 0 : index];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: GlassCard(
+        onTap: values.isEmpty ? null : () {
+          showModalBottomSheet<void>(
+            context: context,
+            backgroundColor: Colors.transparent,
+            isScrollControlled: true,
+            builder: (sheetContext) => Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(30),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: (dark ? const Color(0xFF20242C) : const Color(0xFFF8F8FC)).withOpacity(.94),
+                      border: Border.all(color: Colors.white.withOpacity(.65)),
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                    child: SafeArea(
+                      top: false,
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        const SizedBox(height: 10),
+                        Container(width: 38, height: 4, decoration: BoxDecoration(color: Colors.grey.withOpacity(.4), borderRadius: BorderRadius.circular(4))),
+                        Padding(padding: const EdgeInsets.all(16), child: Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700))),
+                        ...List.generate(values.length, (i) => ListTile(
+                          title: Text(labels[i]),
+                          trailing: values[i] == value ? Icon(Icons.check_circle, color: settings.clockAccent) : null,
+                          onTap: () { onChanged(values[i]); Navigator.pop(sheetContext); },
+                        )),
+                        const SizedBox(height: 8),
+                      ]),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: compact ? 4 : 12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor)),
+            const SizedBox(height: 4),
+            Row(children: [Expanded(child: Text(selectedLabel, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))), Icon(Icons.expand_more, color: Theme.of(context).hintColor)]),
+          ]),
+        ),
+      ),
+    );
   }
 }
 
@@ -168,13 +206,34 @@ class AppHomeCustomizerScreen extends StatelessWidget {
 
 class PhoneDisplayInfoScreen extends StatelessWidget {
   const PhoneDisplayInfoScreen({super.key});
-  @override Widget build(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     final id = context.watch<SettingsProvider>().language == 'id';
-    return Scaffold(backgroundColor: Colors.transparent, appBar: AppBar(title: Text(id ? 'Layar HP' : 'Phone screens'), backgroundColor: Colors.transparent), body: ListView(padding: const EdgeInsets.all(16), children: [
-      GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(Icons.widgets_outlined, size: 42, color: Theme.of(context).colorScheme.primary), const SizedBox(height: 12), Text(id ? 'Widget layar utama Android' : 'Android home-screen widget', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)), const SizedBox(height: 8), Text(id ? 'Ikon aplikasi Android bersifat statis dan tidak dapat menggerakkan jarum jam. Gunakan widget jam Woulsy di layar utama: tekan lama area kosong layar utama > Widget > Woulsy.' : 'Android launcher icons are static and cannot animate clock hands. Add the Woulsy clock widget: long-press an empty area on your home screen > Widgets > Woulsy.'))])),
-      const SizedBox(height: 12),
-      GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(Icons.lock_outline, size: 40, color: Theme.of(context).colorScheme.primary), const SizedBox(height: 12), Text(id ? 'Layar kunci sistem' : 'System lock screen', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)), const SizedBox(height: 8), Text(id ? 'Android tidak mengizinkan aplikasi biasa mengganti atau mengedit layar kunci ketika HP terkunci. Layar kunci tetap diatur melalui Pengaturan HP. Woulsy hanya dapat menyediakan notifikasi alarm dan widget layar utama; tidak bisa mengganti layar PIN/sandi sistem.' : 'Regular Android apps cannot replace or edit the secure lock screen. Configure it in Android Settings. Woulsy can provide alarm notifications and a home-screen widget, but cannot replace the system PIN/password screen.'))])),
-    ]));
+    final accent = Theme.of(context).colorScheme.primary;
+    Widget infoCard(IconData icon, String title, String body) => GlassCard(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(icon, size: 42, color: accent),
+        const SizedBox(height: 12),
+        Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+        const SizedBox(height: 8),
+        Text(body),
+      ]),
+    );
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(title: Text(id ? 'Layar HP' : 'Phone screens'), backgroundColor: Colors.transparent),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        infoCard(Icons.widgets_outlined,
+          id ? 'Widget layar utama Android' : 'Android home-screen widget',
+          id ? 'Ikon aplikasi Android bersifat statis dan tidak dapat menggerakkan jarum jam. Gunakan widget jam Woulsy di layar utama: tekan lama area kosong layar utama > Widget > Woulsy.'
+             : 'Android launcher icons are static and cannot animate clock hands. Add the Woulsy clock widget: long-press an empty area on your home screen > Widgets > Woulsy.'),
+        const SizedBox(height: 12),
+        infoCard(Icons.lock_outline,
+          id ? 'Layar kunci sistem' : 'System lock screen',
+          id ? 'Android tidak mengizinkan aplikasi biasa mengganti atau mengedit layar kunci ketika HP terkunci. Layar kunci tetap diatur melalui Pengaturan HP. Woulsy menyediakan widget layar utama dan notifikasi alarm, tetapi tidak bisa mengganti layar PIN/sandi sistem.'
+             : 'Regular Android apps cannot replace or edit the secure lock screen. Configure it in Android Settings. Woulsy provides a home-screen widget and alarm notifications, but cannot replace the system PIN/password screen.'),
+      ]),
+    );
   }
 }
 
