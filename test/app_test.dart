@@ -28,10 +28,10 @@ void main() {
     await tester.tap(find.text('Mulai'));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Jeda'), findsOneWidget);
-    await tester.tap(find.text('Pengaturan').last);
+    await tester.drag(find.byType(PageView).first, const Offset(-500, 0));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Jam & Tampilan'), findsWidgets);
-    await tester.tap(find.text('Stopwatch').last);
+    await tester.drag(find.byType(PageView).first, const Offset(500, 0));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Jeda'), findsOneWidget);
     await tester.tap(find.text('Jeda'));
