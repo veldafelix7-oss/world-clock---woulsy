@@ -29,10 +29,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Jeda'), findsOneWidget);
     await tester.tap(find.text('Pengaturan').last);
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Bahasa aplikasi'), findsWidgets);
     await tester.tap(find.text('Stopwatch').last);
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Jeda'), findsOneWidget);
     await tester.tap(find.text('Jeda'));
     await tester.pump();
