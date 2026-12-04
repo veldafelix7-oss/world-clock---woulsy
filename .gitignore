@@ -25,3 +25,7 @@ macos/Flutter/.last_built
 *.apk
 *.aab
 web/index.html
+*.p12
+*.jks
+*.keystore
+!android/keystore/
