@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'app.dart';
 import 'providers/data_provider.dart';
@@ -8,6 +9,8 @@ import 'services/alarm_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await initializeDateFormatting('id');
 
   // Inisialisasi layanan alarm (dibungkus try agar aplikasi tetap jalan
   // walau penjadwalan notifikasi belum diizinkan).

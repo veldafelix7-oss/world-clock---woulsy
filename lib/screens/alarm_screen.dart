@@ -43,9 +43,10 @@ class AlarmScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextField(
+                TextFormField(
+                  initialValue: label,
                   decoration: InputDecoration(labelText: l.label),
-                  controller: TextEditingController(text: label),
+                  onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
                   onChanged: (v) => label = v,
                 ),
                 const SizedBox(height: 12),
@@ -61,14 +62,6 @@ class AlarmScreen extends StatelessWidget {
                   }),
                 ),
                 const SizedBox(height: 12),
-                DropdownButtonFormField<int>(
-                  value: snooze,
-                  decoration: InputDecoration(labelText: l.snooze),
-                  items: [5, 10, 15]
-                      .map((m) => DropdownMenuItem(value: m, child: Text('$m ${l.minutes}')))
-                      .toList(),
-                  onChanged: (v) => setState(() => snooze = v ?? 10),
-                ),
                 SwitchListTile(
                   title: Text(l.vibrate),
                   value: vibrate,
@@ -80,7 +73,7 @@ class AlarmScreen extends StatelessWidget {
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.cancel)),
             FilledButton(
-              onPressed: () {
+              onPressed: () async {
                 final alarm = AlarmItem(
                   id: existing?.id ?? 0,
                   hour: hour,
@@ -88,24 +81,35 @@ class AlarmScreen extends StatelessWidget {
                   label: label,
                   repeatDays: repeat,
                   snoozeMinutes: snooze,
+                  enabled: existing?.enabled ?? true,
                   vibrate: vibrate,
                 );
-                if (existing == null) {
-                  final id = data.addAlarm(alarm);
-                  AlarmService.schedule(AlarmItem(
-                    id: id,
-                    hour: hour,
-                    minute: minute,
-                    label: label,
-                    repeatDays: repeat,
-                    snoozeMinutes: snooze,
-                    vibrate: vibrate,
-                  ));
-                } else {
-                  data.updateAlarm(alarm);
-                  AlarmService.cancel(existing.id);
-                  AlarmService.schedule(alarm);
+                try {
+                  if (existing == null) {
+                    final id = data.addAlarm(alarm);
+                    try {
+                      await AlarmService.schedule(alarm.copyWith(id: id));
+                    } catch (_) {
+                      data.removeAlarm(id);
+                      rethrow;
+                    }
+                  } else {
+                    if (alarm.enabled) {
+                      await AlarmService.schedule(alarm);
+                    } else {
+                      await AlarmService.cancel(alarm.id);
+                    }
+                    data.updateAlarm(alarm);
+                  }
+                } catch (_) {
+                  if (ctx.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.isId
+                      ? 'Alarm gagal dijadwalkan. Izinkan notifikasi dan alarm tepat waktu di pengaturan perangkat.'
+                      : 'Could not schedule alarm. Allow notifications and exact alarms in device settings.')));
+                  }
+                  return;
                 }
+                if (!ctx.mounted) return;
                 Navigator.pop(ctx);
               },
               child: Text(l.save),
@@ -207,12 +211,16 @@ class AlarmScreen extends StatelessWidget {
                         Switch(
                           value: alarm.enabled,
                           activeColor: const Color(0xFF3D6FD8),
-                          onChanged: (v) {
-                            data.toggleAlarm(alarm.id, v);
-                            if (v) {
-                              AlarmService.schedule(alarm.copyWith(enabled: true));
-                            } else {
-                              AlarmService.cancel(alarm.id);
+                          onChanged: (v) async {
+                            try {
+                              if (v) {
+                                await AlarmService.schedule(alarm.copyWith(enabled: true));
+                              } else {
+                                await AlarmService.cancel(alarm.id);
+                              }
+                              data.toggleAlarm(alarm.id, v);
+                            } catch (_) {
+                              if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.isId ? 'Gagal menjadwalkan alarm. Periksa izin notifikasi dan alarm.' : 'Failed to schedule alarm. Check notification and alarm permissions.')));
                             }
                           },
                         ),

@@ -44,6 +44,14 @@ jobs:
       - name: Flutter pub get
         run: flutter pub get
 
+      - name: Test fitur aplikasi
+        run: |
+          set -o pipefail
+          flutter test 2>&1 | tee /tmp/test.log || {
+            python3 -c 's=open("/tmp/test.log").read()[-12000:]; print("::error::" + s.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+            exit 1
+          }
+
       - name: Build APK release (signed)
         env:
           KEYSTORE_FILE: ${{ github.workspace }}/android/keystore/woulsy-release.p12
@@ -67,10 +75,10 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           target_commitish: ${{ github.sha }}
-          tag_name: v1.0.0
-          name: "Woulsy v1.0.0"
+          tag_name: v1.0.1
+          name: "Woulsy v1.0.1"
           body: |
-            ## Woulsy v1.0.0
+            ## Woulsy v1.0.1
             APK release bertanda tangan (signed) — install langsung, dan update versi berikutnya **tanpa perlu hapus aplikasi**.
 
             **Download:** `app-release.apk` di bagian Assets.

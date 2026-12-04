@@ -110,17 +110,6 @@ class SettingsScreen extends StatelessWidget {
             // ===== Alarm & Suara =====
             sectionTitle(l.alarmSound),
             row(
-              DropdownButtonFormField<int>(
-                value: s.snoozeMinutes,
-                decoration: InputDecoration(labelText: l.defaultSnooze, border: InputBorder.none),
-                items: [5, 10, 15]
-                    .map((m) => DropdownMenuItem(value: m, child: Text('$m ${l.minutes}')))
-                    .toList(),
-                onChanged: (v) => context.read<SettingsProvider>().snoozeMinutes = v ?? 10,
-              ),
-            ),
-            const SizedBox(height: 8),
-            row(
               SwitchListTile(
                 title: Text(l.vibrate),
                 value: s.vibrate,

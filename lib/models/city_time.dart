@@ -1,3 +1,5 @@
+import 'package:timezone/timezone.dart' as tz;
+
 /// Model satu kota pada daftar waktu dunia.
 /// v1 memakai offset UTC manual (jam standar, tanpa DST).
 class CityTime {
@@ -13,8 +15,17 @@ class CityTime {
 
   /// Waktu sekarang di kota ini (dihitung dari UTC + offset).
   DateTime localNow() {
-    final utc = DateTime.now().toUtc();
-    return utc.add(Duration(minutes: (utcOffsetHours * 60).round()));
+    const zones = {
+      'Jakarta': 'Asia/Jakarta', 'Nganjuk': 'Asia/Jakarta',
+      'Tokyo': 'Asia/Tokyo', 'Seoul': 'Asia/Seoul',
+      'Singapore': 'Asia/Singapore', 'Bangkok': 'Asia/Bangkok',
+      'Dubai': 'Asia/Dubai', 'London': 'Europe/London',
+      'Paris': 'Europe/Paris', 'New York': 'America/New_York',
+      'Los Angeles': 'America/Los_Angeles', 'Sydney': 'Australia/Sydney',
+    };
+    final zone = zones[name];
+    if (zone != null) return tz.TZDateTime.now(tz.getLocation(zone));
+    return DateTime.now().toUtc().add(Duration(minutes: (utcOffsetHours * 60).round()));
   }
 
   Map<String, dynamic> toJson() => {

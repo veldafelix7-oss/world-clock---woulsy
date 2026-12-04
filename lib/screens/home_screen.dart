@@ -60,16 +60,18 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   String _diffText(CityTime city, AppLocalizations l) {
-    final diff = city.utcOffsetHours - DateTime.now().timeZoneOffset.inHours;
-    if (diff == 0) return l.sameTime;
-    final abs = diff.abs();
-    final base = diff > 0
+    final now = DateTime.now();
+    final cityTime = city.localNow();
+    final diffMinutes = cityTime.timeZoneOffset.inMinutes - now.timeZoneOffset.inMinutes;
+    if (diffMinutes == 0) return l.sameTime;
+    final abs = diffMinutes.abs() / 60;
+    final base = diffMinutes > 0
         ? '${abs.toStringAsFixed(abs % 1 == 0 ? 0 : 1)} ${l.faster}'
         : '${abs.toStringAsFixed(abs % 1 == 0 ? 0 : 1)} ${l.slower}';
-    final dayDiff = city.localNow().day != DateTime.now().day;
-    if (dayDiff) {
-      return city.localNow().isBefore(DateTime.now()) ? l.yesterday : l.tomorrow;
-    }
+    final cityDate = DateTime.utc(cityTime.year, cityTime.month, cityTime.day);
+    final localDate = DateTime.utc(now.year, now.month, now.day);
+    if (cityDate.isBefore(localDate)) return l.yesterday;
+    if (cityDate.isAfter(localDate)) return l.tomorrow;
     return base;
   }
 
@@ -100,7 +102,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final l = AppLocalizations.of(context);
     final settings = context.watch<SettingsProvider>();
     final data = context.watch<DataProvider>();
-    final dateText = DateFormat('EEEE, d MMMM yyyy', l.isId ? 'id' : 'en').format(_now);
+    final selectedCity = data.cities.where((c) => c.name == settings.defaultCity).firstOrNull ?? (data.cities.isNotEmpty ? data.cities.first : null);
+    final selectedTime = selectedCity?.localNow() ?? _now;
+    final dateText = DateFormat('EEEE, d MMMM yyyy', l.isId ? 'id' : 'en').format(selectedTime);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -132,10 +136,10 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 children: [
                   if (settings.analogClock)
-                    AnalogClock(size: 200 * settings.textScale)
+                    AnalogClock(size: 200 * settings.textScale, city: selectedCity)
                   else
                     Text(
-                      _formatTime(_now, settings),
+                      _formatTime(selectedTime, settings),
                       style: TextStyle(
                         fontSize: 56 * settings.textScale,
                         fontWeight: FontWeight.w700,
@@ -146,7 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   const SizedBox(height: 8),
                   Text(
-                    '${settings.defaultCity} · ${settings.hour24 ? '24 jam' : '12 jam'}',
+                    '${selectedCity?.name ?? settings.defaultCity} · ${settings.hour24 ? '24 jam' : '12 jam'}',
                     style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
                   ),
                 ],

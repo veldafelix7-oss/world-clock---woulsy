@@ -2,12 +2,14 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../models/city_time.dart';
 
 /// Jam analog dengan jarum yang bergerak real-time (repaint tiap 200 ms
 /// agar jarum detik bergerak halus/sweep).
 class AnalogClock extends StatefulWidget {
   final double size;
-  const AnalogClock({super.key, this.size = 220});
+  final CityTime? city;
+  const AnalogClock({super.key, this.size = 220, this.city});
 
   @override
   State<AnalogClock> createState() => _AnalogClockState();
@@ -38,7 +40,7 @@ class _AnalogClockState extends State<AnalogClock> {
       width: widget.size,
       height: widget.size,
       child: CustomPaint(
-        painter: _AnalogClockPainter(_now),
+        painter: _AnalogClockPainter(widget.city?.localNow() ?? _now),
       ),
     );
   }

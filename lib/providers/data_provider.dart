@@ -92,7 +92,8 @@ class DataProvider extends ChangeNotifier {
   }
 
   int addAlarm(AlarmItem alarm) {
-    final id = DateTime.now().millisecondsSinceEpoch % 100000;
+    var id = DateTime.now().millisecondsSinceEpoch % 100000000;
+    while (_alarms.any((a) => a.id == id)) { id = (id + 1) % 100000000; }
     final newAlarm = AlarmItem(
       id: id,
       hour: alarm.hour,

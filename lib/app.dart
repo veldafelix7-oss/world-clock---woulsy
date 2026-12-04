@@ -30,9 +30,7 @@ class _WoulsyAppState extends State<WoulsyApp> {
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
     final settings = context.watch<SettingsProvider>();
-    final labels = [l.tabHome, l.tabAlarm, l.tabStopwatch, l.tabSettings];
 
     final pages = const [
       HomeScreen(),
@@ -64,7 +62,10 @@ class _WoulsyAppState extends State<WoulsyApp> {
           bodyMedium: TextStyle(color: Color(0xFF2B2F36)),
         ),
       ),
-      home: Container(
+      home: Builder(builder: (context) {
+        final l = AppLocalizations.of(context);
+        final labels = [l.tabHome, l.tabAlarm, l.tabStopwatch, l.tabSettings];
+        return Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
@@ -78,13 +79,7 @@ class _WoulsyAppState extends State<WoulsyApp> {
         ),
         child: Scaffold(
           backgroundColor: Colors.transparent,
-          body: AnimatedSwitcher(
-            duration: Duration(milliseconds: settings.animationsOn ? 250 : 0),
-            child: KeyedSubtree(
-              key: ValueKey(_index),
-              child: pages[_index],
-            ),
-          ),
+          body: IndexedStack(index: _index, children: pages),
           bottomNavigationBar: GlassBottomNav(
             currentIndex: _index,
             icons: _icons,
@@ -92,7 +87,8 @@ class _WoulsyAppState extends State<WoulsyApp> {
             onTap: (i) => setState(() => _index = i),
           ),
         ),
-      ),
+      );
+      }),
     );
   }
 }

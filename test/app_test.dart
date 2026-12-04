@@ -1,0 +1,41 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/data/latest.dart' as tz;
+import 'package:woulsy/app.dart';
+import 'package:woulsy/providers/data_provider.dart';
+import 'package:woulsy/providers/settings_provider.dart';
+
+void main() {
+  testWidgets('opens clock, alarm, stopwatch, and settings; stopwatch survives tab switch', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tz.initializeTimeZones();
+    await initializeDateFormatting('id');
+    await tester.pumpWidget(MultiProvider(providers: [
+      ChangeNotifierProvider(create: (_) => SettingsProvider()),
+      ChangeNotifierProvider(create: (_) => DataProvider()),
+    ], child: const WoulsyApp()));
+    await tester.pumpAndSettle();
+    expect(find.text('Waktu Dunia'), findsOneWidget);
+    await tester.tap(find.text('Alarm').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Belum ada alarm'), findsOneWidget);
+    await tester.tap(find.text('Stopwatch').last);
+    await tester.pumpAndSettle();
+    expect(find.text('00:00:00.00'), findsOneWidget);
+    await tester.tap(find.text('Mulai'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Jeda'), findsOneWidget);
+    await tester.tap(find.text('Pengaturan').last);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Bahasa'), findsWidgets);
+    await tester.tap(find.text('Stopwatch').last);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Jeda'), findsOneWidget);
+    await tester.tap(find.text('Jeda'));
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox());
+  });
+}

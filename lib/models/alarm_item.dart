@@ -27,6 +27,7 @@ class AlarmItem {
   }
 
   AlarmItem copyWith({
+    int? id,
     int? hour,
     int? minute,
     String? label,
@@ -36,7 +37,7 @@ class AlarmItem {
     bool? vibrate,
   }) =>
       AlarmItem(
-        id: id,
+        id: id ?? this.id,
         hour: hour ?? this.hour,
         minute: minute ?? this.minute,
         label: label ?? this.label,
