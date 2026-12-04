@@ -107,11 +107,23 @@ class _HomeScreenState extends State<HomeScreen> {
       }),
     ];
     final sectionMap = <String, List<Widget>>{'greeting': greetingWidgets, 'clock': clockWidgets, 'world': worldWidgets};
+    final visibleSections = s.homeSections.where(sectionMap.containsKey).toList();
 
     return Scaffold(backgroundColor: Colors.transparent,
       floatingActionButton: FloatingActionButton.extended(onPressed: _showAddCityDialog, backgroundColor: dark ? const Color(0xFF2C313A) : Colors.white.withOpacity(.75), foregroundColor: s.clockAccent, icon: const Icon(Icons.add_location_alt_outlined), label: Text(l.addCity)),
       body: SafeArea(child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 110), children: [
-        ...s.homeSections.expand((key) => sectionMap[key] ?? const <Widget>[]),
+        if (visibleSections.isEmpty) ...[
+          const SizedBox(height: 90),
+          GlassCard(child: Column(children: [
+            Icon(Icons.dashboard_customize_outlined, size: 46, color: s.clockAccent),
+            const SizedBox(height: 12),
+            Text(l.isId ? 'Beranda sedang kosong' : 'Your home screen is empty', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18, color: bodyColor)),
+            const SizedBox(height: 8),
+            Text(l.isId ? 'Bagian beranda mungkin disembunyikan. Pulihkan tampilan atau tambahkan kota dunia.' : 'Home sections may be hidden. Restore the default layout or add a world clock.', textAlign: TextAlign.center, style: TextStyle(color: muted)),
+            const SizedBox(height: 16),
+            FilledButton.icon(onPressed: () => s.homeSections = ['greeting', 'clock', 'world'], icon: const Icon(Icons.restore), label: Text(l.isId ? 'Pulihkan beranda' : 'Restore home')),
+          ])),
+        ] else ...visibleSections.expand((key) => sectionMap[key] ?? const <Widget>[]),
       ])),
     );
   }

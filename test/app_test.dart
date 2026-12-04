@@ -38,4 +38,21 @@ void main() {
     await tester.pump();
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('empty home customization shows a recovery action instead of a blank page', (tester) async {
+    SharedPreferences.setMockInitialValues({'permissions_intro_shown_v1_0_5': true});
+    tz.initializeTimeZones();
+    await initializeDateFormatting('id');
+    final settings = SettingsProvider()..homeSections = [];
+    await tester.pumpWidget(MultiProvider(providers: [
+      ChangeNotifierProvider<SettingsProvider>.value(value: settings),
+      ChangeNotifierProvider(create: (_) => DataProvider()),
+    ], child: const WoulsyApp()));
+    await tester.pumpAndSettle();
+    expect(find.text('Beranda sedang kosong'), findsOneWidget);
+    await tester.tap(find.text('Pulihkan beranda'));
+    await tester.pump();
+    expect(find.text('Waktu Dunia'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

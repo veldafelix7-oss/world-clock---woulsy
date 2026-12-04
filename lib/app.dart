@@ -45,7 +45,7 @@ class _WoulsyAppState extends State<WoulsyApp> {
             decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: dark
               ? const [Color(0xFF171A20), Color(0xFF101216), Color(0xFF252A33)]
               : const [Color(0xFFF4F5F7), Color(0xFFE3E6EB), Color(0xFFDDE1E8)])),
-            child: _LaunchReveal(enabled: settings.animationsOn, child: _FirstRunPermissionGate(child: Scaffold(
+            child: _FirstRunPermissionGate(child: Scaffold(
               backgroundColor: Colors.transparent,
               body: PageView(
                 controller: _pages,
@@ -59,7 +59,7 @@ class _WoulsyAppState extends State<WoulsyApp> {
                   ? _pages.animateToPage(i, duration: const Duration(milliseconds: 440), curve: Curves.easeInOutCubic)
                   : _pages.jumpToPage(i),
               ),
-            ))),
+            )),
           ),
         );
       }),
@@ -97,53 +97,6 @@ ThemeData _woulsyTheme(SettingsProvider settings, {required bool dark}) => Theme
     surfaceTintColor: Colors.transparent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30), side: BorderSide(color: Colors.white.withOpacity(.55))),
   ),
 );
-
-class _LaunchReveal extends StatefulWidget {
-  final Widget child;
-  final bool enabled;
-  const _LaunchReveal({required this.child, required this.enabled});
-  @override State<_LaunchReveal> createState() => _LaunchRevealState();
-}
-
-class _LaunchRevealState extends State<_LaunchReveal> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  bool _show = true;
-  @override void initState() {
-    super.initState();
-    _show = widget.enabled;
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1050));
-    if (widget.enabled) {
-      _controller.forward().whenComplete(() { if (mounted) setState(() => _show = false); });
-    }
-  }
-  @override void didUpdateWidget(covariant _LaunchReveal oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.enabled && !widget.enabled && _show) setState(() => _show = false);
-  }
-  @override void dispose() { _controller.dispose(); super.dispose(); }
-  @override Widget build(BuildContext context) => Stack(fit: StackFit.expand, children: [
-    widget.child,
-    if (_show) Positioned.fill(child: AnimatedBuilder(animation: _controller, builder: (context, _) {
-      final progress = _controller.value;
-      final logoOpacity = Curves.easeOut.transform((progress * 2.6).clamp(0.0, 1.0));
-      final scale = .65 + .35 * Curves.easeOutBack.transform(progress.clamp(0.0, 1.0));
-      final dark = Theme.of(context).brightness == Brightness.dark;
-      final accent = Theme.of(context).colorScheme.primary;
-      return IgnorePointer(child: Opacity(opacity: (1 - progress).clamp(0.0, 1.0), child: DecoratedBox(
-        decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: dark
-          ? const [Color(0xFF171A20), Color(0xFF101216), Color(0xFF252A33)]
-          : const [Color(0xFFF4F5F7), Color(0xFFE3E6EB), Color(0xFFDDE1E8)])),
-        child: Center(child: Opacity(opacity: logoOpacity, child: Transform.scale(scale: scale, child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Container(width: 112, height: 112, decoration: BoxDecoration(shape: BoxShape.circle, color: accent.withOpacity(.14), border: Border.all(color: Colors.white.withOpacity(.82), width: 2), boxShadow: [BoxShadow(color: accent.withOpacity(.24), blurRadius: 28, spreadRadius: 3)]), child: Icon(Icons.access_time_rounded, size: 68, color: accent)),
-          const SizedBox(height: 18),
-          Text('Woulsy', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: 2.2, color: dark ? Colors.white : const Color(0xFF263044))),
-          const SizedBox(height: 5),
-          Text(Localizations.localeOf(context).languageCode == 'id' ? 'WAKTU DALAM GENGGAMAN' : 'TIME, BEAUTIFULLY IN SYNC', style: TextStyle(fontSize: 9, letterSpacing: 2, color: Theme.of(context).hintColor)),
-        ])))),
-      )));
-    })),
-  ]);
-}
 
 class _FirstRunPermissionGate extends StatefulWidget {
   final Widget child;
