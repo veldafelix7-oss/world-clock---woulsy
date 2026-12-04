@@ -46,6 +46,20 @@ jobs:
           KEY_PASSWORD: woulsy-release-2026
         run: flutter build apk --release
 
+      - name: Laporkan log error ke GitHub Issue bila build gagal
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEYSTORE_FILE: android/keystore/woulsy-release.p12
+          KEYSTORE_PASSWORD: woulsy-release-2026
+          KEY_ALIAS: woulsy
+          KEY_PASSWORD: woulsy-release-2026
+        run: |
+          flutter analyze > /tmp/analyze.log 2>&1 || true
+          flutter build apk --release > /tmp/build.log 2>&1 || true
+          { echo "## flutter analyze"; echo '```'; tail -60 /tmp/analyze.log; echo '```'; echo "## build log (tail)"; echo '```'; tail -120 /tmp/build.log; echo '```'; } > /tmp/report.md
+          gh issue create --repo veldafelix7-oss/world-clock---woulsy --title "❌ Build Woulsy gagal — log error" --body-file /tmp/report.md || true
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
