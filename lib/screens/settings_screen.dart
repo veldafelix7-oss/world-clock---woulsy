@@ -327,8 +327,8 @@ class PhoneDisplayInfoScreen extends StatelessWidget {
         const SizedBox(height: 12),
         infoCard(Icons.lock_outline,
           id ? 'Layar kunci sistem' : 'System lock screen',
-          id ? 'Android tidak mengizinkan aplikasi biasa mengganti atau mengedit layar kunci ketika HP terkunci. Layar kunci tetap diatur melalui Pengaturan HP. Woulsy menyediakan widget layar utama dan notifikasi alarm, tetapi tidak bisa mengganti layar PIN/sandi sistem.'
-             : 'Regular Android apps cannot replace or edit the secure lock screen. Configure it in Android Settings. Woulsy provides a home-screen widget and alarm notifications, but cannot replace the system PIN/password screen.'),
+          id ? 'Android tidak mengizinkan aplikasi biasa mengganti layar kunci ketika HP terkunci. Namun, saat alarm berbunyi, Woulsy dapat menampilkan layar alarm di atas lock screen jika akses layar penuh diizinkan. PIN/sandi tetap milik Android dan tidak dilewati. Widget jam tersedia di layar utama.'
+             : 'Regular Android apps cannot replace the secure lock screen. Woulsy can show an alarm screen over the lock screen when an alarm rings if full-screen access is allowed; the system PIN/password remains in place. The live clock widget is available on the home screen.'),
       ]),
     );
   }

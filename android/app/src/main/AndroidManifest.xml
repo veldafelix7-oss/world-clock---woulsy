@@ -31,6 +31,14 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".WoulsyFullScreenAlarmActivity"
+            android:exported="false"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:excludeFromRecents="true"
+            android:theme="@style/AlarmOverlayTheme" />
+
         <receiver android:name=".WoulsyAlarmReceiver" android:exported="false" />
         <receiver android:name=".WoulsyClockWidget" android:exported="true" android:label="Woulsy Jam">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>

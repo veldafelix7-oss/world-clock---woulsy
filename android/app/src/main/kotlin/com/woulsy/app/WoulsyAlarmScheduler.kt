@@ -22,12 +22,12 @@ import java.util.Locale
 object WoulsyAlarmScheduler {
     private const val PREFS = "woulsy_native_alarms"
     private const val PREFIX = "alarm_"
-    private const val EXTRA_ID = "woulsy_alarm_id"
-    private const val EXTRA_ACTION = "woulsy_alarm_action"
-    private const val FIRE = "fire"
-    private const val SNOOZE_FIRE = "snooze_fire"
-    private const val SNOOZE_ACTION = "snooze_action"
-    private const val DISMISS_ACTION = "dismiss_action"
+    const val EXTRA_ID = "woulsy_alarm_id"
+    const val EXTRA_ACTION = "woulsy_alarm_action"
+    const val FIRE = "fire"
+    const val SNOOZE_FIRE = "snooze_fire"
+    const val SNOOZE_ACTION = "snooze_action"
+    const val DISMISS_ACTION = "dismiss_action"
 
     fun schedule(context: Context, args: Map<*, *>) {
         val id = (args["id"] as? Number)?.toInt() ?: error("Missing alarm ID")
@@ -173,6 +173,12 @@ object WoulsyAlarmScheduler {
             putExtra(EXTRA_ID, id)
         }
         val contentPending = PendingIntent.getActivity(context, id, mainIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val alarmActivityIntent = Intent(context, WoulsyFullScreenAlarmActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra(EXTRA_ID, id); putExtra("alarm_label", label); putExtra("alarm_time", "$hour:$minute")
+            putExtra("snooze_minutes", alarm.optInt("snoozeMinutes", 10))
+        }
+        val fullScreenPending = PendingIntent.getActivity(context, id * 4 + 1, alarmActivityIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val snoozePending = actionPendingIntent(context, id, SNOOZE_ACTION, 2)
         val dismissPending = actionPendingIntent(context, id, DISMISS_ACTION, 3)
         val snoozeLabel = "Tunda ${alarm.optInt("snoozeMinutes", 10)} mnt"
@@ -184,6 +190,7 @@ object WoulsyAlarmScheduler {
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setAutoCancel(true)
+            .setFullScreenIntent(fullScreenPending, true)
             .setContentIntent(contentPending)
             .addAction(android.R.drawable.ic_lock_idle_alarm, snoozeLabel, snoozePending)
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Matikan", dismissPending)

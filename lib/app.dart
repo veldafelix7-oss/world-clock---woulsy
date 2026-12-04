@@ -182,8 +182,8 @@ class _FirstRunPermissionGateState extends State<_FirstRunPermissionGate> {
         title: Text(Localizations.localeOf(context).languageCode == 'id' ? 'Siapkan izin alarm' : 'Set up alarm permissions'),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(Localizations.localeOf(context).languageCode == 'id'
-            ? 'Agar alarm dapat dijadwalkan, Woulsy memerlukan izin notifikasi dan alarm tepat waktu. Android akan menampilkan layar izin yang sesuai.'
-            : 'To schedule alarms, Woulsy needs notification and exact-alarm access. Android will show the relevant permission prompts.'),
+            ? 'Agar alarm berjalan tepat waktu dan dapat tampil di atas layar kunci, Woulsy memerlukan izin notifikasi dan alarm tepat waktu. Android mungkin juga meminta akses layar alarm penuh.'
+            : 'For timely alarms and an optional alarm screen over the lock screen, Woulsy needs notification and exact-alarm access. Android may also ask for full-screen alarm access.'),
           if (message != null) ...[const SizedBox(height: 12), Text(message!, style: TextStyle(color: Theme.of(context).colorScheme.error))],
           if (busy) const Padding(padding: EdgeInsets.only(top: 14), child: CircularProgressIndicator()),
         ]),
