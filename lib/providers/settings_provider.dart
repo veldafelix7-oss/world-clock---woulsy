@@ -18,6 +18,8 @@ class SettingsProvider extends ChangeNotifier {
   static const _kThemeMode = 'theme_mode';
   static const _kAccent = 'clock_accent';
   static const _kClockSize = 'clock_size';
+  static const _kClockFont = 'clock_font';
+  static const _kClockOpacity = 'clock_opacity';
   static const _kPreset = 'clock_preset';
   static const _kHomeSections = 'home_sections';
   static const _kCustomClockPresets = 'custom_clock_presets';
@@ -25,8 +27,10 @@ class SettingsProvider extends ChangeNotifier {
   bool _analogClock = false, _hour24 = true, _showSeconds = true;
   int _textScaleIndex = 1, _snoozeMinutes = 10, _clockSize = 1;
   String _language = 'id', _defaultCity = 'Jakarta', _alarmTone = 'default';
-  String _themeMode = 'system', _clockPreset = 'classic';
+  String _themeMode = 'light', _clockPreset = 'classic';
   int _clockAccent = 0xFF3D6FD8;
+  int _clockFontIndex = 0;
+  double _clockGlassOpacity = 0.55;
   bool _animationsOn = true, _vibrate = true;
   List<String> _homeSections = ['greeting', 'clock', 'world'];
   List<Map<String, dynamic>> _customClockPresets = [];
@@ -51,6 +55,8 @@ class SettingsProvider extends ChangeNotifier {
       };
   Color get clockAccent => Color(_clockAccent);
   int get clockSize => _clockSize;
+  int get clockFontIndex => _clockFontIndex;
+  double get clockGlassOpacity => _clockGlassOpacity;
   String get clockPreset => _clockPreset;
   List<String> get homeSections => List.unmodifiable(_homeSections);
   List<Map<String, dynamic>> get customClockPresets => _customClockPresets.map((p) => Map<String, dynamic>.from(p)).toList();
@@ -67,9 +73,11 @@ class SettingsProvider extends ChangeNotifier {
     _snoozeMinutes = p.getInt(_kSnooze) ?? 10;
     _vibrate = p.getBool(_kVibrate) ?? true;
     _alarmTone = p.getString(_kAlarmTone) ?? 'default';
-    _themeMode = p.getString(_kThemeMode) ?? 'system';
+    _themeMode = p.getString(_kThemeMode) ?? 'light';
     _clockAccent = p.getInt(_kAccent) ?? 0xFF3D6FD8;
     _clockSize = (p.getInt(_kClockSize) ?? 1).clamp(0, 2);
+    _clockFontIndex = (p.getInt(_kClockFont) ?? 0).clamp(0, 3);
+    _clockGlassOpacity = (p.getInt(_kClockOpacity) ?? 55).clamp(20, 90) / 100;
     _clockPreset = p.getString(_kPreset) ?? 'classic';
     _homeSections = p.getStringList(_kHomeSections) ?? ['greeting', 'clock', 'world'];
     try {
@@ -101,12 +109,14 @@ class SettingsProvider extends ChangeNotifier {
   set themeMode(String v) { _themeMode = v; _changed(_kThemeMode, v); }
   set clockAccent(Color v) { _clockAccent = v.value; _changed(_kAccent, _clockAccent); }
   set clockSize(int v) { _clockSize = v.clamp(0, 2); _changed(_kClockSize, _clockSize); }
+  set clockFontIndex(int v) { _clockFontIndex = v.clamp(0, 3); _changed(_kClockFont, _clockFontIndex); }
+  set clockGlassOpacity(double v) { _clockGlassOpacity = v.clamp(0.2, 0.9); _changed(_kClockOpacity, (_clockGlassOpacity * 100).round()); }
   set clockPreset(String v) { _clockPreset = v; _changed(_kPreset, v); }
   set homeSections(List<String> v) { _homeSections = List.of(v); _changed(_kHomeSections, _homeSections); }
 
   Future<void> saveClockPreset(String name) async {
     _customClockPresets.add({'name': name, 'analog': _analogClock, 'hour24': _hour24,
-      'seconds': _showSeconds, 'accent': _clockAccent, 'size': _clockSize});
+      'seconds': _showSeconds, 'accent': _clockAccent, 'size': _clockSize, 'font': _clockFontIndex, 'opacity': (_clockGlassOpacity * 100).round()});
     final p = await SharedPreferences.getInstance();
     await p.setString(_kCustomClockPresets, jsonEncode(_customClockPresets));
     notifyListeners();
@@ -118,6 +128,8 @@ class SettingsProvider extends ChangeNotifier {
     showSeconds = preset['seconds'] as bool? ?? true;
     clockAccent = Color(preset['accent'] as int? ?? 0xFF3D6FD8);
     clockSize = preset['size'] as int? ?? 1;
+    clockFontIndex = preset['font'] as int? ?? 0;
+    clockGlassOpacity = (preset['opacity'] as int? ?? 55) / 100;
     clockPreset = preset['name'] as String? ?? 'custom';
   }
 }

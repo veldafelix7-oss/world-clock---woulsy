@@ -15,6 +15,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  static const _fontFamilies = ['Roboto', 'serif', 'monospace', 'sans-serif-condensed'];
   late DateTime _now;
   Timer? _timer;
   @override void initState() {
@@ -76,9 +77,9 @@ class _HomeScreenState extends State<HomeScreen> {
       const SizedBox(height: 14),
     ];
     final clockWidgets = <Widget>[
-      GlassCard(padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16), child: Column(children: [
+      GlassCard(padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16), glassOpacity: s.clockGlassOpacity, tintColor: s.clockAccent, child: Column(children: [
         if (s.analogClock) AnalogClock(size: 200 * s.textScale * clockScale, city: city, accent: s.clockAccent, smooth: s.animationsOn, dark: dark)
-        else Text(_formatTime(cityNow, s), style: TextStyle(fontSize: 56 * s.textScale * clockScale, fontWeight: FontWeight.w700, color: bodyColor, letterSpacing: 2, fontFeatures: const [FontFeature.tabularFigures()])),
+        else Text(_formatTime(cityNow, s), style: TextStyle(fontSize: 56 * s.textScale * clockScale, fontWeight: FontWeight.w700, color: bodyColor, fontFamily: _fontFamilies[s.clockFontIndex], letterSpacing: 2, fontFeatures: const [FontFeature.tabularFigures()])),
         const SizedBox(height: 8), Text('${city?.name ?? s.defaultCity} · ${s.hour24 ? '24 jam' : '12 jam'}', style: TextStyle(fontSize: 14, color: muted)),
       ])),
       const SizedBox(height: 14),

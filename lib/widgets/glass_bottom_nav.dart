@@ -45,8 +45,8 @@ class GlassBottomNav extends StatelessWidget {
                     onTap: () => onTap(i),
                     behavior: HitTestBehavior.opaque,
                     child: AnimatedContainer(
-                      duration: Duration(milliseconds: animationsOn ? 280 : 0),
-                      curve: Curves.easeOut,
+                      duration: Duration(milliseconds: animationsOn ? 460 : 0),
+                      curve: Curves.easeInOutCubicEmphasized,
                       margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
                       decoration: active
                           ? BoxDecoration(
@@ -59,11 +59,12 @@ class GlassBottomNav extends StatelessWidget {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(icons[i],
-                              color: active
-                                  ? accent
-                                  : (dark ? Colors.grey.shade400 : Colors.grey.shade500),
-                              size: 24),
+                          AnimatedScale(
+                            scale: active && animationsOn ? 1.1 : 1,
+                            duration: Duration(milliseconds: animationsOn ? 360 : 0),
+                            curve: Curves.easeOutBack,
+                            child: Icon(icons[i], color: active ? accent : (dark ? Colors.grey.shade400 : Colors.grey.shade500), size: 24),
+                          ),
                           const SizedBox(height: 2),
                           Text(
                             labels[i],

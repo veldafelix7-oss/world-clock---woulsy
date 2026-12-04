@@ -145,46 +145,125 @@ class _ChoiceCard extends StatelessWidget {
 
 class ClockCustomizerScreen extends StatelessWidget {
   const ClockCustomizerScreen({super.key});
-  static const colors = [Color(0xFF3D6FD8), Color(0xFF00A896), Color(0xFF8A5CF6), Color(0xFFE56B6F), Color(0xFF222831), Color(0xFFFF9F1C)];
+  static const colors = [Color(0xFF3D6FD8), Color(0xFF00A896), Color(0xFF8A5CF6), Color(0xFFE56B6F), Color(0xFF222831), Color(0xFFFF9F1C), Color(0xFF0077B6), Color(0xFFB56576)];
   static const presets = [
-    {'name':'Classic', 'id':'Klasik', 'analog':false, 'hour24':true, 'seconds':true, 'accent':0xFF3D6FD8, 'size':1},
-    {'name':'Minimal', 'id':'Minimalis', 'analog':false, 'hour24':true, 'seconds':false, 'accent':0xFF222831, 'size':2},
-    {'name':'Analog Blue', 'id':'Analog Biru', 'analog':true, 'hour24':true, 'seconds':true, 'accent':0xFF3D6FD8, 'size':1},
-    {'name':'Mint Glass', 'id':'Mint Glass', 'analog':false, 'hour24':false, 'seconds':true, 'accent':0xFF00A896, 'size':1},
-    {'name':'Violet Night', 'id':'Malam Ungu', 'analog':true, 'hour24':false, 'seconds':false, 'accent':0xFF8A5CF6, 'size':2},
-    {'name':'Sunrise', 'id':'Matahari Terbit', 'analog':false, 'hour24':true, 'seconds':true, 'accent':0xFFFF9F1C, 'size':0},
+    {'name':'Classic', 'id':'Klasik', 'analog':false, 'hour24':true, 'seconds':true, 'accent':0xFF3D6FD8, 'size':1, 'font':0, 'opacity':55},
+    {'name':'Minimal', 'id':'Minimalis', 'analog':false, 'hour24':true, 'seconds':false, 'accent':0xFF222831, 'size':2, 'font':0, 'opacity':38},
+    {'name':'Analog Blue', 'id':'Analog Biru', 'analog':true, 'hour24':true, 'seconds':true, 'accent':0xFF3D6FD8, 'size':1, 'font':0, 'opacity':58},
+    {'name':'Mint Glass', 'id':'Mint Glass', 'analog':false, 'hour24':false, 'seconds':true, 'accent':0xFF00A896, 'size':1, 'font':1, 'opacity':60},
+    {'name':'Violet Night', 'id':'Malam Ungu', 'analog':true, 'hour24':false, 'seconds':false, 'accent':0xFF8A5CF6, 'size':2, 'font':0, 'opacity':70},
+    {'name':'Sunrise', 'id':'Matahari Terbit', 'analog':false, 'hour24':true, 'seconds':true, 'accent':0xFFFF9F1C, 'size':0, 'font':3, 'opacity':48},
+    {'name':'Ocean Deep', 'id':'Samudra', 'analog':true, 'hour24':true, 'seconds':false, 'accent':0xFF0077B6, 'size':2, 'font':0, 'opacity':68},
+    {'name':'Rose Gold', 'id':'Rose Gold', 'analog':false, 'hour24':false, 'seconds':false, 'accent':0xFFB56576, 'size':1, 'font':1, 'opacity':52},
+    {'name':'Coral Pop', 'id':'Coral', 'analog':true, 'hour24':false, 'seconds':true, 'accent':0xFFE56B6F, 'size':0, 'font':2, 'opacity':60},
+    {'name':'Mono Pro', 'id':'Mono Pro', 'analog':false, 'hour24':true, 'seconds':true, 'accent':0xFF222831, 'size':2, 'font':2, 'opacity':42},
+    {'name':'Skyline', 'id':'Langit', 'analog':false, 'hour24':true, 'seconds':false, 'accent':0xFF0077B6, 'size':1, 'font':3, 'opacity':58},
+    {'name':'Lavender', 'id':'Lavender', 'analog':true, 'hour24':true, 'seconds':true, 'accent':0xFF8A5CF6, 'size':1, 'font':1, 'opacity':64},
   ];
-  @override Widget build(BuildContext context) {
+  static const _fonts = ['Roboto', 'Serif', 'Monospace', 'Condensed'];
+
+  @override
+  Widget build(BuildContext context) {
     final s = context.watch<SettingsProvider>(); final id = s.language == 'id';
     final size = [0.84, 1.0, 1.14][s.clockSize];
-    return Scaffold(backgroundColor: Colors.transparent, appBar: AppBar(title: Text(id ? 'Kustomisasi Jam' : 'Clock Customizer'), backgroundColor: Colors.transparent), body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
-      GlassCard(padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 12), child: Column(children: [
-        Text(id ? 'PREVIEW LANGSUNG' : 'LIVE PREVIEW', style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor, letterSpacing: 1.4)), const SizedBox(height: 16),
-        if (s.analogClock) AnalogClock(size: 170 * size, accent: s.clockAccent, smooth: s.animationsOn, dark: Theme.of(context).brightness == Brightness.dark) else _LiveDigitalTime(scale: size),
-        const SizedBox(height: 12), Text(s.defaultCity, style: TextStyle(color: Theme.of(context).hintColor)),
-      ])),
-      _SectionTitle(id ? 'Bentuk jam' : 'Clock face'),
-      SegmentedButton<bool>(segments: [ButtonSegment(value: false, label: Text(id ? 'Digital' : 'Digital'), icon: const Icon(Icons.schedule)), ButtonSegment(value: true, label: Text(id ? 'Analog' : 'Analog'), icon: const Icon(Icons.access_time))], selected: {s.analogClock}, onSelectionChanged: (v) => s.analogClock = v.first),
-      _SectionTitle(id ? 'Preset bawaan' : 'Built-in presets'),
-      Wrap(spacing: 9, runSpacing: 9, children: presets.map((p) => ActionChip(avatar: Icon(Icons.palette_outlined, size: 18, color: Color(p['accent'] as int)), label: Text(id ? p['id'] as String : p['name'] as String), onPressed: () => s.applyClockPreset(p))).toList()),
-      if (s.customClockPresets.isNotEmpty) ...[_SectionTitle(id ? 'Preset tersimpan' : 'Saved presets'), Wrap(spacing: 8, children: s.customClockPresets.map((p) => ActionChip(label: Text('${p['name']}'), onPressed: () => s.applyClockPreset(p))).toList())],
-      _SectionTitle(id ? 'Warna aksen' : 'Accent color'),
-      GlassCard(child: Wrap(spacing: 14, children: colors.map((c) => GestureDetector(onTap: () => s.clockAccent = c, child: AnimatedContainer(duration: Duration(milliseconds: s.animationsOn ? 240 : 0), width: 38, height: 38, decoration: BoxDecoration(color: c, shape: BoxShape.circle, border: Border.all(color: s.clockAccent.value == c.value ? (Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black) : Colors.white, width: s.clockAccent.value == c.value ? 3 : 1), boxShadow: [BoxShadow(color: c.withOpacity(.28), blurRadius: 10)])))).toList())),
-      _SectionTitle(id ? 'Ukuran dan format' : 'Size and format'),
-      GlassCard(child: Column(children: [
-        Row(children: [Text(id ? 'Ukuran' : 'Size'), Expanded(child: Slider(value: s.clockSize.toDouble(), min: 0, max: 2, divisions: 2, activeColor: s.clockAccent, onChanged: (v) => s.clockSize = v.round()))]),
-        SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(id ? 'Format 24 jam' : '24-hour format'), value: s.hour24, onChanged: (v) => s.hour24 = v),
-        SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(id ? 'Tampilkan detik' : 'Show seconds'), value: s.showSeconds, onChanged: (v) => s.showSeconds = v),
-        SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(id ? 'Jarum detik bergerak halus' : 'Smooth sweeping second hand'), value: s.animationsOn, onChanged: (v) => s.animationsOn = v),
-      ])),
-      const SizedBox(height: 12), FilledButton.icon(onPressed: () => _savePreset(context, id), icon: const Icon(Icons.bookmark_add_outlined), label: Text(id ? 'Simpan sebagai preset' : 'Save as preset')),
-    ]));
+    return DefaultTabController(length: 3, child: Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(
+        title: Text(id ? 'Editor Jam' : 'Clock Studio'),
+        backgroundColor: Colors.transparent,
+        bottom: TabBar(tabs: [Tab(text: id ? 'Tampilan' : 'Face'), Tab(text: id ? 'Gaya' : 'Style'), Tab(text: id ? 'Detail' : 'Details')]),
+      ),
+      body: Column(children: [
+        Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 8), child: GlassCard(
+          glassOpacity: s.clockGlassOpacity, tintColor: s.clockAccent,
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+          child: SizedBox(height: 146, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text(id ? 'PREVIEW LANGSUNG' : 'LIVE PREVIEW', style: TextStyle(fontSize: 10, color: Theme.of(context).hintColor, letterSpacing: 1.7)),
+            const SizedBox(height: 9),
+            if (s.analogClock)
+              AnalogClock(size: 96 * size, accent: s.clockAccent, smooth: s.animationsOn, dark: Theme.of(context).brightness == Brightness.dark)
+            else
+              _LiveDigitalTime(scale: size),
+            const SizedBox(height: 6),
+            Text(s.defaultCity, style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor)),
+          ])),
+        )),
+        Expanded(child: TabBarView(children: [
+          ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
+            _SectionTitle(id ? 'Bentuk jam utama' : 'Clock face'),
+            SegmentedButton<bool>(segments: [
+              ButtonSegment(value: false, label: Text(id ? 'Digital' : 'Digital'), icon: const Icon(Icons.schedule)),
+              ButtonSegment(value: true, label: Text(id ? 'Analog' : 'Analog'), icon: const Icon(Icons.access_time)),
+            ], selected: {s.analogClock}, onSelectionChanged: (v) => s.analogClock = v.first),
+            _SectionTitle(id ? 'Ukuran jam' : 'Clock size'),
+            GlassCard(child: Column(children: [
+              Row(children: [Expanded(child: Text(id ? 'Kecil' : 'Compact')), Text(id ? 'Normal' : 'Regular'), const SizedBox(width: 22), Text(id ? 'Besar' : 'Large')]),
+              Slider(value: s.clockSize.toDouble(), min: 0, max: 2, divisions: 2, activeColor: s.clockAccent, onChanged: (v) => s.clockSize = v.round()),
+            ])),
+            _SectionTitle(id ? 'Font angka digital' : 'Digital typeface'),
+            _ChoiceCard(title: id ? 'Gaya font' : 'Font style', value: '${s.clockFontIndex}', values: const ['0','1','2','3'], labels: id ? const ['Modern', 'Serif', 'Monospace', 'Ramping'] : const ['Modern', 'Serif', 'Monospace', 'Condensed'], onChanged: (v) => s.clockFontIndex = int.parse(v)),
+            _SectionTitle(id ? 'Format waktu' : 'Time format'),
+            GlassCard(child: Column(children: [
+              SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(id ? 'Format 24 jam' : '24-hour format'), value: s.hour24, onChanged: (v) => s.hour24 = v),
+              const Divider(height: 1),
+              SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(id ? 'Tampilkan detik' : 'Show seconds'), value: s.showSeconds, onChanged: (v) => s.showSeconds = v),
+            ])),
+          ]),
+          ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
+            _SectionTitle(id ? 'Preset desain (12)' : 'Design presets (12)'),
+            Wrap(spacing: 8, runSpacing: 8, children: presets.map((p) => ActionChip(
+              avatar: Icon(Icons.palette_outlined, size: 18, color: Color(p['accent'] as int)),
+              label: Text(id ? p['id'] as String : p['name'] as String),
+              onPressed: () => s.applyClockPreset(p),
+            )).toList()),
+            if (s.customClockPresets.isNotEmpty) ...[
+              _SectionTitle(id ? 'Preset tersimpan' : 'Saved presets'),
+              Wrap(spacing: 8, runSpacing: 8, children: s.customClockPresets.map((p) => ActionChip(label: Text('${p['name']}'), onPressed: () => s.applyClockPreset(p))).toList()),
+            ],
+            _SectionTitle(id ? 'Warna aksen' : 'Accent color'),
+            GlassCard(child: Wrap(spacing: 12, runSpacing: 12, children: colors.map((c) => GestureDetector(
+              onTap: () => s.clockAccent = c,
+              child: AnimatedContainer(duration: Duration(milliseconds: s.animationsOn ? 240 : 0), width: 42, height: 42,
+                decoration: BoxDecoration(color: c, shape: BoxShape.circle,
+                  border: Border.all(color: s.clockAccent.value == c.value ? Theme.of(context).colorScheme.onSurface : Colors.white, width: s.clockAccent.value == c.value ? 3 : 1),
+                  boxShadow: [BoxShadow(color: c.withOpacity(.25), blurRadius: 9))),
+            )).toList())),
+            _SectionTitle(id ? 'Transparansi kaca preview' : 'Glass preview transparency'),
+            GlassCard(child: Column(children: [
+              Row(children: [Expanded(child: Text(id ? 'Kaca' : 'Glass')), Text('${(s.clockGlassOpacity * 100).round()}%')]),
+              Slider(value: s.clockGlassOpacity, min: .3, max: .85, activeColor: s.clockAccent, onChanged: (v) => s.clockGlassOpacity = v),
+            ])),
+            const SizedBox(height: 12),
+            FilledButton.icon(onPressed: () => _savePreset(context, id), icon: const Icon(Icons.bookmark_add_outlined), label: Text(id ? 'Simpan gaya ini sebagai preset' : 'Save this look as a preset')),
+          ]),
+          ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
+            _SectionTitle(id ? 'Informasi jam' : 'Clock information'),
+            GlassCard(child: Column(children: [
+              SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(id ? 'Animasi jarum detik halus' : 'Smooth second-hand animation'), subtitle: Text(id ? 'Gerakan lebih halus, sedikit lebih sering diperbarui' : 'Smoother motion with more frequent updates'), value: s.animationsOn, onChanged: (v) => s.animationsOn = v),
+              const Divider(height: 1),
+              SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(id ? 'Sapaan dan tanggal di beranda' : 'Greeting and date on home'), value: s.homeSections.contains('greeting'), onChanged: (v) { final sections = List<String>.from(s.homeSections)..remove('greeting'); if (v) sections.insert(0, 'greeting'); s.homeSections = sections; }),
+              const Divider(height: 1),
+              SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(id ? 'Daftar waktu dunia di beranda' : 'World clocks on home'), value: s.homeSections.contains('world'), onChanged: (v) { final sections = List<String>.from(s.homeSections)..remove('world'); if (v) sections.add('world'); s.homeSections = sections; }),
+            ])),
+            _SectionTitle(id ? 'Preset kustom' : 'Custom presets'),
+            GlassCard(child: Text(id ? 'Simpan konfigurasi jam yang sedang dipreview sebagai preset. Preset tersimpan bisa dipakai lagi kapan saja di tab Gaya.' : 'Save the current clock configuration as a preset. Reuse it any time from the Style tab.')),
+            const SizedBox(height: 12),
+            FilledButton.icon(onPressed: () => _savePreset(context, id), icon: const Icon(Icons.bookmark_add_outlined), label: Text(id ? 'Simpan preset baru' : 'Save new preset')),
+          ]),
+        ])),
+      ]),
+    ));
   }
-  String _current(SettingsProvider s) { final t = TimeOfDay.now(); final h = s.hour24 ? t.hour : ((t.hour + 11) % 12 + 1); return '${h.toString().padLeft(2,'0')}:${t.minute.toString().padLeft(2,'0')}${s.showSeconds ? ':${DateTime.now().second.toString().padLeft(2,'0')}' : ''}${s.hour24 ? '' : (t.hour < 12 ? ' AM' : ' PM')}'; }
+
   Future<void> _savePreset(BuildContext context, bool id) async {
     final ctrl = TextEditingController();
-    final name = await showDialog<String>(context: context, builder: (ctx) => AlertDialog(title: Text(id ? 'Nama preset' : 'Preset name'), content: TextField(controller: ctrl, autofocus: true), actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(id ? 'Batal' : 'Cancel')), FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: const Text('OK'))]));
+    final name = await showDialog<String>(context: context, builder: (ctx) => AlertDialog(
+      title: Text(id ? 'Nama preset' : 'Preset name'), content: TextField(controller: ctrl, autofocus: true),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(id ? 'Batal' : 'Cancel')),
+        FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: const Text('OK'))],
+    ));
     if (name != null && name.isNotEmpty && context.mounted) await context.read<SettingsProvider>().saveClockPreset(name);
+    ctrl.dispose();
   }
 }
 
@@ -251,6 +330,7 @@ class _LiveDigitalTimeState extends State<_LiveDigitalTime> {
     var hour = now.hour; final suffix = hour >= 12 ? ' PM' : ' AM';
     if (!s.hour24) { hour %= 12; if (hour == 0) hour = 12; }
     final time = '${hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}${s.showSeconds ? ':${now.second.toString().padLeft(2, '0')}' : ''}${s.hour24 ? '' : suffix}';
-    return Text(time, style: TextStyle(fontSize: 50 * widget.scale, fontWeight: FontWeight.w800, color: s.clockAccent, fontFeatures: const [FontFeature.tabularFigures()]));
+    const fonts = ['Roboto', 'serif', 'monospace', 'sans-serif-condensed'];
+    return Text(time, style: TextStyle(fontSize: 50 * widget.scale, fontWeight: FontWeight.w800, fontFamily: fonts[s.clockFontIndex], color: s.clockAccent, fontFeatures: const [FontFeature.tabularFigures()]));
   }
 }
