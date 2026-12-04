@@ -153,7 +153,7 @@ class _FirstRunPermissionGate extends StatefulWidget {
 }
 
 class _FirstRunPermissionGateState extends State<_FirstRunPermissionGate> {
-  static const _key = 'permissions_intro_shown';
+  static const _key = 'permissions_intro_shown_v1_0_5';
   bool _loaded = false;
   bool _launched = false;
 

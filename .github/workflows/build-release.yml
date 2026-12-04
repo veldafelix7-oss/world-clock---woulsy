@@ -75,10 +75,10 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           target_commitish: ${{ github.sha }}
-          tag_name: v1.0.4
-          name: "Woulsy v1.0.4"
+          tag_name: v1.0.5
+          name: "Woulsy v1.0.5"
           body: |
-            ## Woulsy v1.0.4
+            ## Woulsy v1.0.5
             APK release bertanda tangan (signed) — install langsung, dan update versi berikutnya **tanpa perlu hapus aplikasi**.
 
             **Download:** `app-release.apk` di bagian Assets.
