@@ -221,13 +221,31 @@ class ClockCustomizerScreen extends StatelessWidget {
               Wrap(spacing: 8, runSpacing: 8, children: s.customClockPresets.map((p) => ActionChip(label: Text('${p['name']}'), onPressed: () => s.applyClockPreset(p))).toList()),
             ],
             _SectionTitle(id ? 'Warna aksen' : 'Accent color'),
-            GlassCard(child: Wrap(spacing: 12, runSpacing: 12, children: colors.map((c) => GestureDetector(
-              onTap: () => s.clockAccent = c,
-              child: AnimatedContainer(duration: Duration(milliseconds: s.animationsOn ? 240 : 0), width: 42, height: 42,
-                decoration: BoxDecoration(color: c, shape: BoxShape.circle,
-                  border: Border.all(color: s.clockAccent.value == c.value ? Theme.of(context).colorScheme.onSurface : Colors.white, width: s.clockAccent.value == c.value ? 3 : 1),
-                  boxShadow: [BoxShadow(color: c.withOpacity(.25), blurRadius: 9)]),
-            )).toList())),
+            GlassCard(
+              child: Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: colors.map((c) {
+                  return GestureDetector(
+                    onTap: () => s.clockAccent = c,
+                    child: AnimatedContainer(
+                      duration: Duration(milliseconds: s.animationsOn ? 240 : 0),
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: c,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: s.clockAccent.value == c.value ? Theme.of(context).colorScheme.onSurface : Colors.white,
+                          width: s.clockAccent.value == c.value ? 3 : 1,
+                        ),
+                        boxShadow: [BoxShadow(color: c.withOpacity(.25), blurRadius: 9)],
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
             _SectionTitle(id ? 'Transparansi kaca preview' : 'Glass preview transparency'),
             GlassCard(child: Column(children: [
               Row(children: [Expanded(child: Text(id ? 'Kaca' : 'Glass')), Text('${(s.clockGlassOpacity * 100).round()}%')]),
