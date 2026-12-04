@@ -29,6 +29,7 @@ android {
         release {
             def ksFile = System.getenv("KEYSTORE_FILE")
             if (ksFile != null && new File(ksFile).exists()) {
+                storeType = "PKCS12"
                 storeFile = new File(ksFile)
                 storePassword = System.getenv("KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("KEY_ALIAS")
@@ -43,7 +44,7 @@ android {
             if (ksFile != null && new File(ksFile).exists()) {
                 signingConfig = signingConfigs.release
             } else {
-                signingConfig = signingConfigs.debug
+                throw new GradleException("Release keystore missing; refusing to sign with debug key")
             }
         }
     }

@@ -40,25 +40,16 @@ jobs:
 
       - name: Build APK release (signed)
         env:
-          KEYSTORE_FILE: android/keystore/woulsy-release.p12
-          KEYSTORE_PASSWORD: woulsy-release-2026
-          KEY_ALIAS: woulsy
-          KEY_PASSWORD: woulsy-release-2026
-        run: flutter build apk --release
-
-      - name: Laporkan log error ke GitHub Issue bila build gagal
-        if: failure()
-        env:
-          GH_TOKEN: ${{ github.token }}
-          KEYSTORE_FILE: android/keystore/woulsy-release.p12
+          KEYSTORE_FILE: ${{ github.workspace }}/android/keystore/woulsy-release.p12
           KEYSTORE_PASSWORD: woulsy-release-2026
           KEY_ALIAS: woulsy
           KEY_PASSWORD: woulsy-release-2026
         run: |
-          flutter analyze > /tmp/analyze.log 2>&1 || true
-          flutter build apk --release > /tmp/build.log 2>&1 || true
-          { echo "## flutter analyze"; echo '```'; tail -60 /tmp/analyze.log; echo '```'; echo "## build log (tail)"; echo '```'; tail -120 /tmp/build.log; echo '```'; } > /tmp/report.md
-          gh issue create --repo veldafelix7-oss/world-clock---woulsy --title "❌ Build Woulsy gagal — log error" --body-file /tmp/report.md || true
+          set -o pipefail
+          flutter build apk --release 2>&1 | tee /tmp/build.log || {
+            python3 -c 's=open("/tmp/build.log").read()[-12000:]; print("::error::" + s.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+            exit 1
+          }
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
@@ -69,6 +60,7 @@ jobs:
       - name: Buat / update GitHub Release dengan APK
         uses: softprops/action-gh-release@v2
         with:
+          target_commitish: ${{ github.sha }}
           tag_name: v1.0.0
           name: "Woulsy v1.0.0"
           body: |
