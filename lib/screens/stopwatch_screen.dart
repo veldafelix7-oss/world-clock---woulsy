@@ -75,10 +75,10 @@ class _StopwatchScreenState extends State<StopwatchScreen> {
             Padding(
               padding: const EdgeInsets.only(left: 4, bottom: 12),
               child: Text(l.tabStopwatch,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF2B2F36))),
+                      color: Theme.of(context).textTheme.bodyMedium?.color)),
             ),
             GlassCard(
               padding: const EdgeInsets.symmetric(vertical: 40),
@@ -88,7 +88,7 @@ class _StopwatchScreenState extends State<StopwatchScreen> {
                   style: TextStyle(
                     fontSize: 48 * scale,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF2B2F36),
+                    color: Theme.of(context).textTheme.bodyMedium?.color,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -113,10 +113,10 @@ class _StopwatchScreenState extends State<StopwatchScreen> {
               Padding(
                 padding: const EdgeInsets.only(left: 4, bottom: 8),
                 child: Text(l.laps,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF2B2F36))),
+                        color: Theme.of(context).textTheme.bodyMedium?.color)),
               ),
               ..._laps.asMap().entries.map((e) => GlassCard(
                     padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 18),
@@ -124,12 +124,12 @@ class _StopwatchScreenState extends State<StopwatchScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text('Lap ${_laps.length - e.key}',
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w600, color: Color(0xFF2B2F36))),
+                            style: TextStyle(
+                                fontWeight: FontWeight.w600, color: Theme.of(context).textTheme.bodyMedium?.color)),
                         Text(_fmt(e.value),
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF3D6FD8),
+                                color: Theme.of(context).colorScheme.primary,
                                 fontFeatures: [FontFeature.tabularFigures()])),
                       ],
                     ),
@@ -178,12 +178,12 @@ class _GlassButton extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(icon, color: primary ? Colors.white : const Color(0xFF3D6FD8), size: 20),
+              Icon(icon, color: primary ? Colors.white : Theme.of(context).colorScheme.primary, size: 20),
               const SizedBox(width: 6),
               Text(label,
                   style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      color: primary ? Colors.white : const Color(0xFF2B2F36))),
+                      color: primary ? Colors.white : Theme.of(context).textTheme.bodyMedium?.color)),
             ],
           ),
         ),

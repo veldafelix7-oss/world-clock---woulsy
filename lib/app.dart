@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'l10n/app_localizations.dart';
 import 'providers/settings_provider.dart';
@@ -8,87 +9,151 @@ import 'screens/alarm_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/stopwatch_screen.dart';
+import 'services/alarm_service.dart';
 import 'widgets/glass_bottom_nav.dart';
 
-/// Tema glass putih-abu-abu + shell utama dengan 4 tab.
 class WoulsyApp extends StatefulWidget {
   const WoulsyApp({super.key});
-
-  @override
-  State<WoulsyApp> createState() => _WoulsyAppState();
+  @override State<WoulsyApp> createState() => _WoulsyAppState();
 }
 
 class _WoulsyAppState extends State<WoulsyApp> {
   int _index = 0;
+  final PageController _pages = PageController();
+  static const _icons = [Icons.access_time, Icons.alarm, Icons.timer_outlined, Icons.settings_outlined];
+  @override void dispose() { _pages.dispose(); super.dispose(); }
 
-  static const _icons = [
-    Icons.access_time,
-    Icons.alarm,
-    Icons.timer_outlined,
-    Icons.settings_outlined,
-  ];
-
-  @override
-  Widget build(BuildContext context) {
+  @override Widget build(BuildContext context) {
     final settings = context.watch<SettingsProvider>();
-
-    final pages = const [
-      HomeScreen(),
-      AlarmScreen(),
-      StopwatchScreen(),
-      SettingsScreen(),
-    ];
-
     return MaterialApp(
-      title: 'Woulsy',
-      debugShowCheckedModeBanner: false,
-      locale: settings.locale,
+      title: 'Woulsy', debugShowCheckedModeBanner: false,
+      locale: settings.locale, themeMode: settings.flutterThemeMode,
+      theme: _woulsyTheme(settings, dark: false),
+      darkTheme: _woulsyTheme(settings, dark: true),
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizationsDelegate(),
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      theme: ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.light,
-        scaffoldBackgroundColor: const Color(0xFFE8EAEE),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF5B8DEF),
-          brightness: Brightness.light,
-        ),
-        textTheme: const TextTheme(
-          bodyMedium: TextStyle(color: Color(0xFF2B2F36)),
-        ),
-      ),
+      localizationsDelegates: const [AppLocalizationsDelegate(), GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
       home: Builder(builder: (context) {
         final l = AppLocalizations.of(context);
         final labels = [l.tabHome, l.tabAlarm, l.tabStopwatch, l.tabSettings];
-        return Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFFF4F5F7),
-              Color(0xFFE3E6EB),
-              Color(0xFFDDE1E8),
-            ],
+        final dark = Theme.of(context).brightness == Brightness.dark;
+        return TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: settings.animationsOn ? .96 : 1, end: 1),
+          duration: Duration(milliseconds: settings.animationsOn ? 620 : 0),
+          curve: Curves.easeOutCubic,
+          builder: (context, value, child) => Transform.scale(scale: value, child: Opacity(opacity: value, child: child)),
+          child: DecoratedBox(
+            decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: dark
+              ? const [Color(0xFF171A20), Color(0xFF101216), Color(0xFF252A33)]
+              : const [Color(0xFFF4F5F7), Color(0xFFE3E6EB), Color(0xFFDDE1E8)])),
+            child: _FirstRunPermissionGate(child: Scaffold(
+              backgroundColor: Colors.transparent,
+              body: PageView(
+                controller: _pages,
+                onPageChanged: (i) => setState(() => _index = i),
+                physics: settings.animationsOn ? const PageScrollPhysics() : const NeverScrollableScrollPhysics(),
+                children: const [HomeScreen(), AlarmScreen(), StopwatchScreen(), SettingsScreen()],
+              ),
+              bottomNavigationBar: GlassBottomNav(
+                currentIndex: _index, icons: _icons, labels: labels, animationsOn: settings.animationsOn,
+                onTap: (i) => settings.animationsOn
+                  ? _pages.animateToPage(i, duration: const Duration(milliseconds: 440), curve: Curves.easeInOutCubic)
+                  : _pages.jumpToPage(i),
+              ),
+            )),
           ),
-        ),
-        child: Scaffold(
-          backgroundColor: Colors.transparent,
-          body: IndexedStack(index: _index, children: pages),
-          bottomNavigationBar: GlassBottomNav(
-            currentIndex: _index,
-            icons: _icons,
-            labels: labels,
-            onTap: (i) => setState(() => _index = i),
-          ),
-        ),
-      );
+        );
       }),
     );
   }
+}
+
+ThemeData _woulsyTheme(SettingsProvider settings, {required bool dark}) => ThemeData(
+  useMaterial3: true,
+  brightness: dark ? Brightness.dark : Brightness.light,
+  scaffoldBackgroundColor: dark ? const Color(0xFF101216) : const Color(0xFFE8EAEE),
+  colorScheme: ColorScheme.fromSeed(seedColor: settings.clockAccent, brightness: dark ? Brightness.dark : Brightness.light, surface: dark ? const Color(0xFF1C2027) : const Color(0xFFF7F8FC)),
+  textTheme: TextTheme(bodyMedium: TextStyle(color: dark ? const Color(0xFFF2F4F7) : const Color(0xFF2B2F36))),
+  popupMenuTheme: PopupMenuThemeData(color: dark ? const Color(0xFF272C35).withOpacity(.96) : const Color(0xFFF8F9FC).withOpacity(.96), surfaceTintColor: Colors.transparent, elevation: 16, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: BorderSide(color: Colors.white.withOpacity(.5)))),
+  switchTheme: SwitchThemeData(
+    thumbColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? settings.clockAccent : null),
+    trackColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? settings.clockAccent.withOpacity(.35) : null),
+  ),
+  timePickerTheme: TimePickerThemeData(
+    backgroundColor: dark ? const Color(0xFF20242C).withOpacity(.97) : const Color(0xFFF7F8FC).withOpacity(.97),
+    dialBackgroundColor: dark ? const Color(0xFF343A46) : const Color(0xFFE8EDF8), dialHandColor: settings.clockAccent,
+    hourMinuteColor: settings.clockAccent.withOpacity(.15), hourMinuteTextColor: dark ? Colors.white : const Color(0xFF263044),
+    dayPeriodColor: settings.clockAccent.withOpacity(.16), dayPeriodTextColor: dark ? Colors.white : const Color(0xFF263044),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30), side: BorderSide(color: Colors.white.withOpacity(.5))),
+  ),
+  dialogTheme: DialogThemeData(
+    backgroundColor: dark ? const Color(0xFF20242C).withOpacity(.97) : const Color(0xFFF8F8FD).withOpacity(.97),
+    surfaceTintColor: Colors.transparent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30), side: BorderSide(color: Colors.white.withOpacity(.55))),
+  ),
+);
+
+class _FirstRunPermissionGate extends StatefulWidget {
+  final Widget child;
+  const _FirstRunPermissionGate({required this.child});
+  @override
+  State<_FirstRunPermissionGate> createState() => _FirstRunPermissionGateState();
+}
+
+class _FirstRunPermissionGateState extends State<_FirstRunPermissionGate> {
+  static const _key = 'permissions_intro_shown';
+  bool _loaded = false;
+  bool _launched = false;
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((prefs) {
+      if (!mounted) return;
+      setState(() => _loaded = true);
+      if (prefs.getBool(_key) != true && !_launched) {
+        _launched = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) => _showIntro());
+      }
+    });
+  }
+
+  Future<void> _showIntro() async {
+    if (!mounted) return;
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_key) == true) return;
+    var busy = false;
+    String? message;
+    await showDialog<void>(context: context, barrierDismissible: false, builder: (dialogContext) => StatefulBuilder(
+      builder: (context, setDialogState) => AlertDialog(
+        icon: const Icon(Icons.notifications_active_outlined, size: 42),
+        title: Text(Localizations.localeOf(context).languageCode == 'id' ? 'Siapkan izin alarm' : 'Set up alarm permissions'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(Localizations.localeOf(context).languageCode == 'id'
+            ? 'Agar alarm dapat dijadwalkan, Woulsy memerlukan izin notifikasi dan alarm tepat waktu. Android akan menampilkan layar izin yang sesuai.'
+            : 'To schedule alarms, Woulsy needs notification and exact-alarm access. Android will show the relevant permission prompts.'),
+          if (message != null) ...[const SizedBox(height: 12), Text(message!, style: TextStyle(color: Theme.of(context).colorScheme.error))],
+          if (busy) const Padding(padding: EdgeInsets.only(top: 14), child: CircularProgressIndicator()),
+        ]),
+        actions: [
+          TextButton(onPressed: busy ? null : () async { await prefs.setBool(_key, true); if (dialogContext.mounted) Navigator.pop(dialogContext); }, child: Text(Localizations.localeOf(context).languageCode == 'id' ? 'Nanti saja' : 'Not now')),
+          FilledButton.icon(onPressed: busy ? null : () async {
+            setDialogState(() { busy = true; message = null; });
+            try {
+              final ok = await AlarmService.requestPermissions();
+              if (ok) {
+                await prefs.setBool(_key, true);
+                if (dialogContext.mounted) Navigator.pop(dialogContext);
+              } else {
+                setDialogState(() { busy = false; message = Localizations.localeOf(context).languageCode == 'id' ? 'Izin belum lengkap. Aktifkan notifikasi dan alarm tepat waktu, lalu coba lagi.' : 'Permissions are not complete. Enable notifications and exact alarms, then try again.'; });
+              }
+            } catch (e) {
+              setDialogState(() { busy = false; message = '${Localizations.localeOf(context).languageCode == 'id' ? 'Tidak bisa membuka izin' : 'Could not request permissions'}: $e'; });
+            }
+          }, icon: const Icon(Icons.check), label: Text(Localizations.localeOf(context).languageCode == 'id' ? 'Izinkan sekarang' : 'Allow now')),
+        ],
+      ),
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

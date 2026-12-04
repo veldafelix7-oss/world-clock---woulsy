@@ -101,11 +101,11 @@ class AlarmScreen extends StatelessWidget {
                     }
                     data.updateAlarm(alarm);
                   }
-                } catch (_) {
+                } catch (error) {
                   if (ctx.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.isId
-                      ? 'Alarm gagal dijadwalkan. Izinkan notifikasi dan alarm tepat waktu di pengaturan perangkat.'
-                      : 'Could not schedule alarm. Allow notifications and exact alarms in device settings.')));
+                      ? 'Alarm gagal dijadwalkan: $error'
+                      : 'Could not schedule alarm: $error')));
                   }
                   return;
                 }
@@ -130,7 +130,7 @@ class AlarmScreen extends StatelessWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showAlarmDialog(context),
         backgroundColor: Colors.white.withOpacity(0.75),
-        foregroundColor: const Color(0xFF3D6FD8),
+        foregroundColor: Theme.of(context).colorScheme.primary,
         icon: const Icon(Icons.add_alarm),
         label: Text(l.addAlarm),
       ),
@@ -141,10 +141,10 @@ class AlarmScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(left: 4, bottom: 12),
               child: Text(l.tabAlarm,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF2B2F36))),
+                      color: Theme.of(context).textTheme.bodyMedium?.color)),
             ),
             if (data.alarms.isEmpty)
               GlassCard(
@@ -193,10 +193,10 @@ class AlarmScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(alarm.timeText,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                       fontSize: 34,
                                       fontWeight: FontWeight.w700,
-                                      color: Color(0xFF2B2F36),
+                                      color: Theme.of(context).textTheme.bodyMedium?.color,
                                       fontFeatures: [FontFeature.tabularFigures()])),
                               if (alarm.label.isNotEmpty)
                                 Text(alarm.label,
@@ -210,7 +210,7 @@ class AlarmScreen extends StatelessWidget {
                         ),
                         Switch(
                           value: alarm.enabled,
-                          activeColor: const Color(0xFF3D6FD8),
+                          activeColor: Theme.of(context).colorScheme.primary,
                           onChanged: (v) async {
                             try {
                               if (v) {

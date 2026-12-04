@@ -1,165 +1,197 @@
+import 'dart:async';
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import '../l10n/app_localizations.dart';
 import '../providers/data_provider.dart';
 import '../providers/settings_provider.dart';
+import '../services/alarm_service.dart';
+import '../widgets/analog_clock.dart';
 import '../widgets/glass_card.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
-
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
     final s = context.watch<SettingsProvider>();
-    final data = context.watch<DataProvider>();
-
-    Widget sectionTitle(String text) => Padding(
-          padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
-          child: Text(text,
-              style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF2B2F36))),
-        );
-
-    Widget row(Widget child) => GlassCard(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          child: child,
-        );
-
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: 4),
-              child: Text(l.tabSettings,
-                  style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF2B2F36))),
-            ),
-
-            // ===== Tampilan =====
-            sectionTitle(l.appearance),
-            row(
-              DropdownButtonFormField<bool>(
-                value: s.analogClock,
-                decoration: InputDecoration(labelText: l.clockFace, border: InputBorder.none),
-                items: [
-                  DropdownMenuItem(value: false, child: Text(l.digital)),
-                  DropdownMenuItem(value: true, child: Text(l.analog)),
-                ],
-                onChanged: (v) => context.read<SettingsProvider>().analogClock = v ?? false,
-              ),
-            ),
-            const SizedBox(height: 8),
-            row(
-              DropdownButtonFormField<bool>(
-                value: s.hour24,
-                decoration: InputDecoration(labelText: l.timeFormat, border: InputBorder.none),
-                items: [
-                  DropdownMenuItem(value: true, child: Text(l.hour24)),
-                  DropdownMenuItem(value: false, child: Text(l.hour12)),
-                ],
-                onChanged: (v) => context.read<SettingsProvider>().hour24 = v ?? true,
-              ),
-            ),
-            const SizedBox(height: 8),
-            row(
-              SwitchListTile(
-                title: Text(l.showSeconds),
-                value: s.showSeconds,
-                activeColor: const Color(0xFF3D6FD8),
-                onChanged: (v) => context.read<SettingsProvider>().showSeconds = v,
-                contentPadding: EdgeInsets.zero,
-              ),
-            ),
-            const SizedBox(height: 8),
-            row(
-              DropdownButtonFormField<int>(
-                value: s.textScaleIndex,
-                decoration: InputDecoration(labelText: l.textSize, border: InputBorder.none),
-                items: [
-                  DropdownMenuItem(value: 0, child: Text(l.small)),
-                  DropdownMenuItem(value: 1, child: Text(l.normal)),
-                  DropdownMenuItem(value: 2, child: Text(l.large)),
-                ],
-                onChanged: (v) => context.read<SettingsProvider>().textScaleIndex = v ?? 1,
-              ),
-            ),
-
-            // ===== Bahasa =====
-            sectionTitle(l.language),
-            row(
-              DropdownButtonFormField<String>(
-                value: s.language,
-                decoration: InputDecoration(labelText: l.language, border: InputBorder.none),
-                items: const [
-                  DropdownMenuItem(value: 'id', child: Text('Bahasa Indonesia')),
-                  DropdownMenuItem(value: 'en', child: Text('English')),
-                ],
-                onChanged: (v) => context.read<SettingsProvider>().language = v ?? 'id',
-              ),
-            ),
-
-            // ===== Alarm & Suara =====
-            sectionTitle(l.alarmSound),
-            row(
-              SwitchListTile(
-                title: Text(l.vibrate),
-                value: s.vibrate,
-                activeColor: const Color(0xFF3D6FD8),
-                onChanged: (v) => context.read<SettingsProvider>().vibrate = v,
-                contentPadding: EdgeInsets.zero,
-              ),
-            ),
-
-            // ===== Umum =====
-            sectionTitle(l.general),
-            row(
-              DropdownButtonFormField<String>(
-                value: data.cities.any((c) => c.name == s.defaultCity)
-                    ? s.defaultCity
-                    : (data.cities.isNotEmpty ? data.cities.first.name : 'Jakarta'),
-                decoration: InputDecoration(labelText: l.defaultCity, border: InputBorder.none),
-                items: (data.cities.isEmpty
-                        ? const ['Jakarta']
-                        : data.cities.map((c) => c.name).toList())
-                    .map((name) => DropdownMenuItem(value: name, child: Text(name)))
-                    .toList(),
-                onChanged: (v) {
-                  if (v != null) context.read<SettingsProvider>().defaultCity = v;
-                },
-              ),
-            ),
-            const SizedBox(height: 8),
-            row(
-              SwitchListTile(
-                title: Text(l.animations),
-                subtitle: Text(s.animationsOn ? l.on : l.off),
-                value: s.animationsOn,
-                activeColor: const Color(0xFF3D6FD8),
-                onChanged: (v) => context.read<SettingsProvider>().animationsOn = v,
-                contentPadding: EdgeInsets.zero,
-              ),
-            ),
-            const SizedBox(height: 8),
-            row(
-              ListTile(
-                title: Text(l.about),
-                subtitle: Text(l.aboutBody),
-                leading: const Icon(Icons.watch_later_outlined, color: Color(0xFF3D6FD8)),
-                contentPadding: EdgeInsets.zero,
-              ),
-            ),
-          ],
-        ),
-      ),
+    final l = AppLocalizations.of(context);
+    final id = l.isId;
+    Widget tile(IconData icon, String title, String subtitle, VoidCallback tap) => Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: GlassCard(onTap: tap, child: Row(children: [
+        Icon(icon, color: s.clockAccent, size: 26), const SizedBox(width: 14),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+          const SizedBox(height: 3), Text(subtitle, style: TextStyle(color: Theme.of(context).hintColor, fontSize: 12)),
+        ])), const Icon(Icons.chevron_right),
+      ])),
     );
+    return Scaffold(backgroundColor: Colors.transparent, body: SafeArea(child: ListView(
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 100),
+      children: [
+        Padding(padding: const EdgeInsets.only(left: 4, bottom: 14), child: Text(l.tabSettings, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800))),
+        tile(Icons.watch_later_outlined, id ? 'Jam & Tampilan' : 'Clock & Appearance', id ? 'Bentuk, warna, ukuran, preset' : 'Face, color, size and presets', () => _push(context, const ClockCustomizerScreen())),
+        tile(Icons.dashboard_customize_outlined, id ? 'Beranda aplikasi' : 'App home screen', id ? 'Atur elemen beranda Woulsy' : 'Choose what appears on Woulsy home', () => _push(context, const AppHomeCustomizerScreen())),
+        tile(Icons.phone_android, id ? 'Layar utama & layar kunci HP' : 'Phone home & lock screen', id ? 'Widget jam Android dan batasan layar kunci' : 'Android clock widget and lock-screen limits', () => _push(context, const PhoneDisplayInfoScreen())),
+        const SizedBox(height: 10),
+        _SectionTitle(id ? 'Tampilan aplikasi' : 'App appearance'),
+        _ChoiceCard(title: id ? 'Tema' : 'Theme', value: s.themeMode, values: const ['system', 'light', 'dark'], labels: id ? const ['Ikuti tema HP', 'Terang', 'Gelap'] : const ['System', 'Light', 'Dark'], onChanged: (v) => s.themeMode = v),
+        _SectionTitle(id ? 'Bahasa' : 'Language'),
+        _ChoiceCard(title: id ? 'Bahasa aplikasi' : 'App language', value: s.language, values: const ['id', 'en'], labels: const ['Bahasa Indonesia', 'English'], onChanged: (v) => s.language = v),
+        _SectionTitle(id ? 'Alarm' : 'Alarms'),
+        GlassCard(child: Column(children: [
+          SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(id ? 'Getar' : 'Vibrate'), value: s.vibrate, onChanged: (v) => s.vibrate = v),
+          const Divider(height: 1),
+          _ChoiceCard(title: id ? 'Tunda alarm (snooze)' : 'Snooze duration', value: '${s.snoozeMinutes}', values: const ['5', '10', '15', '20'], labels: const ['5 menit', '10 menit', '15 menit', '20 menit'], onChanged: (v) => s.snoozeMinutes = int.parse(v), compact: true),
+          const Divider(height: 1),
+          ListTile(contentPadding: EdgeInsets.zero, leading: Icon(Icons.security, color: s.clockAccent), title: Text(id ? 'Periksa izin alarm' : 'Check alarm permissions'), subtitle: Text(id ? 'Notifikasi dan alarm tepat waktu' : 'Notifications and exact alarms'), onTap: () async {
+            try {
+              final ok = await AlarmService.requestPermissions();
+              if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok ? (id ? 'Permintaan izin selesai. Jika alarm masih gagal, periksa akses alarm di Pengaturan Android.' : 'Permission request complete. If alarms still fail, check exact-alarm access in Android Settings.') : (id ? 'Izin belum lengkap.' : 'Permissions are incomplete.'))));
+            } catch (e) {
+              if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${id ? 'Izin gagal' : 'Permission failed'}: $e')));
+            }
+          }),
+        ])),
+        _SectionTitle(id ? 'Umum' : 'General'),
+        Consumer<DataProvider>(builder: (context, data, _) => _ChoiceCard(title: id ? 'Kota default beranda' : 'Default home city', value: data.cities.any((c) => c.name == s.defaultCity) ? s.defaultCity : (data.cities.firstOrNull?.name ?? 'Jakarta'), values: data.cities.map((c) => c.name).toList(), labels: data.cities.map((c) => c.name).toList(), onChanged: (v) => s.defaultCity = v)),
+        GlassCard(child: SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(id ? 'Animasi halus' : 'Smooth animations'), subtitle: Text(id ? 'Matikan untuk navigasi instan' : 'Turn off for instant navigation'), value: s.animationsOn, onChanged: (v) => s.animationsOn = v)),
+        const SizedBox(height: 12),
+        GlassCard(child: Text(id ? 'Woulsy • Jam dunia, alarm, dan stopwatch' : 'Woulsy • World clock, alarms, and stopwatch', textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).hintColor))),
+      ],
+    )));
+  }
+
+  void _push(BuildContext context, Widget page) {
+    final animate = context.read<SettingsProvider>().animationsOn;
+    Navigator.of(context).push(PageRouteBuilder(pageBuilder: (_, __, ___) => page,
+      transitionDuration: Duration(milliseconds: animate ? 380 : 0),
+      transitionsBuilder: (_, animation, __, child) => animate
+        ? FadeTransition(opacity: animation, child: SlideTransition(position: Tween(begin: const Offset(.06, 0), end: Offset.zero).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)), child: child))
+        : child));
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  final String text; const _SectionTitle(this.text);
+  @override Widget build(BuildContext context) => Padding(padding: const EdgeInsets.fromLTRB(4, 18, 4, 8), child: Text(text, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)));
+}
+
+class _ChoiceCard extends StatelessWidget {
+  final String title, value; final List<String> values, labels; final ValueChanged<String> onChanged; final bool compact;
+  const _ChoiceCard({required this.title, required this.value, required this.values, required this.labels, required this.onChanged, this.compact = false});
+  @override Widget build(BuildContext context) {
+    final s = context.watch<SettingsProvider>(); final dark = Theme.of(context).brightness == Brightness.dark;
+    final selectedLabel = labels.isEmpty ? value : labels[values.indexOf(value) < 0 ? 0 : values.indexOf(value)];
+    return Padding(padding: const EdgeInsets.only(bottom: 8), child: GlassCard(onTap: values.isEmpty ? null : () => showModalBottomSheet<void>(
+      context: context, backgroundColor: Colors.transparent, isScrollControlled: true,
+      builder: (ctx) => Padding(padding: const EdgeInsets.fromLTRB(14, 0, 14, 24), child: ClipRRect(
+        borderRadius: BorderRadius.circular(30), child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22), child: Container(
+          decoration: BoxDecoration(color: (dark ? const Color(0xFF20242C) : const Color(0xFFF8F8FC)).withOpacity(.94), border: Border.all(color: Colors.white.withOpacity(.65)), borderRadius: BorderRadius.circular(30)),
+          child: SafeArea(top: false, child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const SizedBox(height: 10), Container(width: 38, height: 4, decoration: BoxDecoration(color: Colors.grey.withOpacity(.4), borderRadius: BorderRadius.circular(4))),
+            Padding(padding: const EdgeInsets.all(16), child: Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700))),
+            ...List.generate(values.length, (i) => ListTile(
+              title: Text(labels[i]), trailing: values[i] == value ? Icon(Icons.check_circle, color: s.clockAccent) : null,
+              onTap: () { onChanged(values[i]); Navigator.pop(ctx); },
+            )), const SizedBox(height: 8),
+          ])),
+        )),
+      )),
+      child: Padding(padding: EdgeInsets.symmetric(vertical: compact ? 4 : 12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor)), const SizedBox(height: 4),
+        Row(children: [Expanded(child: Text(selectedLabel, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))), Icon(Icons.expand_more, color: Theme.of(context).hintColor)]),
+      ]))));
+  }
+}
+
+class ClockCustomizerScreen extends StatelessWidget {
+  const ClockCustomizerScreen({super.key});
+  static const colors = [Color(0xFF3D6FD8), Color(0xFF00A896), Color(0xFF8A5CF6), Color(0xFFE56B6F), Color(0xFF222831), Color(0xFFFF9F1C)];
+  static const presets = [
+    {'name':'Classic', 'id':'Klasik', 'analog':false, 'hour24':true, 'seconds':true, 'accent':0xFF3D6FD8, 'size':1},
+    {'name':'Minimal', 'id':'Minimalis', 'analog':false, 'hour24':true, 'seconds':false, 'accent':0xFF222831, 'size':2},
+    {'name':'Analog Blue', 'id':'Analog Biru', 'analog':true, 'hour24':true, 'seconds':true, 'accent':0xFF3D6FD8, 'size':1},
+    {'name':'Mint Glass', 'id':'Mint Glass', 'analog':false, 'hour24':false, 'seconds':true, 'accent':0xFF00A896, 'size':1},
+    {'name':'Violet Night', 'id':'Malam Ungu', 'analog':true, 'hour24':false, 'seconds':false, 'accent':0xFF8A5CF6, 'size':2},
+    {'name':'Sunrise', 'id':'Matahari Terbit', 'analog':false, 'hour24':true, 'seconds':true, 'accent':0xFFFF9F1C, 'size':0},
+  ];
+  @override Widget build(BuildContext context) {
+    final s = context.watch<SettingsProvider>(); final id = s.language == 'id';
+    final size = [0.84, 1.0, 1.14][s.clockSize];
+    return Scaffold(backgroundColor: Colors.transparent, appBar: AppBar(title: Text(id ? 'Kustomisasi Jam' : 'Clock Customizer'), backgroundColor: Colors.transparent), body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
+      GlassCard(padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 12), child: Column(children: [
+        Text(id ? 'PREVIEW LANGSUNG' : 'LIVE PREVIEW', style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor, letterSpacing: 1.4)), const SizedBox(height: 16),
+        if (s.analogClock) AnalogClock(size: 170 * size, accent: s.clockAccent, smooth: s.animationsOn, dark: Theme.of(context).brightness == Brightness.dark) else _LiveDigitalTime(scale: size),
+        const SizedBox(height: 12), Text(s.defaultCity, style: TextStyle(color: Theme.of(context).hintColor)),
+      ])),
+      _SectionTitle(id ? 'Bentuk jam' : 'Clock face'),
+      SegmentedButton<bool>(segments: [ButtonSegment(value: false, label: Text(id ? 'Digital' : 'Digital'), icon: const Icon(Icons.schedule)), ButtonSegment(value: true, label: Text(id ? 'Analog' : 'Analog'), icon: const Icon(Icons.access_time))], selected: {s.analogClock}, onSelectionChanged: (v) => s.analogClock = v.first),
+      _SectionTitle(id ? 'Preset bawaan' : 'Built-in presets'),
+      Wrap(spacing: 9, runSpacing: 9, children: presets.map((p) => ActionChip(avatar: Icon(Icons.palette_outlined, size: 18, color: Color(p['accent'] as int)), label: Text(id ? p['id'] as String : p['name'] as String), onPressed: () => s.applyClockPreset(p))).toList()),
+      if (s.customClockPresets.isNotEmpty) ...[_SectionTitle(id ? 'Preset tersimpan' : 'Saved presets'), Wrap(spacing: 8, children: s.customClockPresets.map((p) => ActionChip(label: Text('${p['name']}'), onPressed: () => s.applyClockPreset(p))).toList())],
+      _SectionTitle(id ? 'Warna aksen' : 'Accent color'),
+      GlassCard(child: Wrap(spacing: 14, children: colors.map((c) => GestureDetector(onTap: () => s.clockAccent = c, child: AnimatedContainer(duration: Duration(milliseconds: s.animationsOn ? 240 : 0), width: 38, height: 38, decoration: BoxDecoration(color: c, shape: BoxShape.circle, border: Border.all(color: s.clockAccent.value == c.value ? (Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black) : Colors.white, width: s.clockAccent.value == c.value ? 3 : 1), boxShadow: [BoxShadow(color: c.withOpacity(.28), blurRadius: 10)])))).toList())),
+      _SectionTitle(id ? 'Ukuran dan format' : 'Size and format'),
+      GlassCard(child: Column(children: [
+        Row(children: [Text(id ? 'Ukuran' : 'Size'), Expanded(child: Slider(value: s.clockSize.toDouble(), min: 0, max: 2, divisions: 2, activeColor: s.clockAccent, onChanged: (v) => s.clockSize = v.round()))]),
+        SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(id ? 'Format 24 jam' : '24-hour format'), value: s.hour24, onChanged: (v) => s.hour24 = v),
+        SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(id ? 'Tampilkan detik' : 'Show seconds'), value: s.showSeconds, onChanged: (v) => s.showSeconds = v),
+        SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(id ? 'Jarum detik bergerak halus' : 'Smooth sweeping second hand'), value: s.animationsOn, onChanged: (v) => s.animationsOn = v),
+      ])),
+      const SizedBox(height: 12), FilledButton.icon(onPressed: () => _savePreset(context, id), icon: const Icon(Icons.bookmark_add_outlined), label: Text(id ? 'Simpan sebagai preset' : 'Save as preset')),
+    ]));
+  }
+  String _current(SettingsProvider s) { final t = TimeOfDay.now(); final h = s.hour24 ? t.hour : ((t.hour + 11) % 12 + 1); return '${h.toString().padLeft(2,'0')}:${t.minute.toString().padLeft(2,'0')}${s.showSeconds ? ':${DateTime.now().second.toString().padLeft(2,'0')}' : ''}${s.hour24 ? '' : (t.hour < 12 ? ' AM' : ' PM')}'; }
+  Future<void> _savePreset(BuildContext context, bool id) async {
+    final ctrl = TextEditingController();
+    final name = await showDialog<String>(context: context, builder: (ctx) => AlertDialog(title: Text(id ? 'Nama preset' : 'Preset name'), content: TextField(controller: ctrl, autofocus: true), actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(id ? 'Batal' : 'Cancel')), FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: const Text('OK'))]));
+    if (name != null && name.isNotEmpty && context.mounted) await context.read<SettingsProvider>().saveClockPreset(name);
+  }
+}
+
+class AppHomeCustomizerScreen extends StatelessWidget {
+  const AppHomeCustomizerScreen({super.key});
+  @override Widget build(BuildContext context) {
+    final s = context.watch<SettingsProvider>(); final id = s.language == 'id';
+    final options = {'greeting': id ? 'Sapaan dan tanggal' : 'Greeting and date', 'clock': id ? 'Jam utama' : 'Main clock', 'world': id ? 'Daftar waktu dunia' : 'World clocks'};
+    return Scaffold(backgroundColor: Colors.transparent, appBar: AppBar(title: Text(id ? 'Edit beranda aplikasi' : 'Edit app home'), backgroundColor: Colors.transparent), body: ListView(padding: const EdgeInsets.all(16), children: [
+      GlassCard(child: Text(id ? 'Pilih bagian yang ingin ditampilkan. Urutan tampil dapat diatur dengan menyeret.' : 'Choose what to show. Drag items to change their order.')),
+      const SizedBox(height: 12),
+      ReorderableListView(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), onReorder: (oldIndex, newIndex) { final items = List<String>.from(s.homeSections); if (newIndex > oldIndex) newIndex--; final item = items.removeAt(oldIndex); items.insert(newIndex, item); s.homeSections = items; }, children: s.homeSections.map((key) => GlassCard(key: ValueKey(key), child: Row(children: [const Icon(Icons.drag_handle), const SizedBox(width: 12), Expanded(child: Text(options[key] ?? key)), Switch(value: true, onChanged: (v) { final list = List<String>.from(s.homeSections)..remove(key); s.homeSections = list; })]))).toList()),
+      const SizedBox(height: 8),
+      ...options.entries.where((e) => !s.homeSections.contains(e.key)).map((e) => GlassCard(child: SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(e.value), value: false, onChanged: (v) => s.homeSections = [...s.homeSections, e.key]))),
+      if (!s.homeSections.contains('clock')) Padding(padding: const EdgeInsets.only(top: 12), child: Text(id ? 'Catatan: jam utama disembunyikan dari beranda aplikasi saja.' : 'Note: this only hides the main clock on the app home screen.', textAlign: TextAlign.center)),
+    ]));
+  }
+}
+
+class PhoneDisplayInfoScreen extends StatelessWidget {
+  const PhoneDisplayInfoScreen({super.key});
+  @override Widget build(BuildContext context) {
+    final id = context.watch<SettingsProvider>().language == 'id';
+    return Scaffold(backgroundColor: Colors.transparent, appBar: AppBar(title: Text(id ? 'Layar HP' : 'Phone screens'), backgroundColor: Colors.transparent), body: ListView(padding: const EdgeInsets.all(16), children: [
+      GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(Icons.widgets_outlined, size: 42, color: Theme.of(context).colorScheme.primary), const SizedBox(height: 12), Text(id ? 'Widget layar utama Android' : 'Android home-screen widget', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)), const SizedBox(height: 8), Text(id ? 'Ikon aplikasi Android bersifat statis dan tidak dapat menggerakkan jarum jam. Gunakan widget jam Woulsy di layar utama: tekan lama area kosong layar utama > Widget > Woulsy.' : 'Android launcher icons are static and cannot animate clock hands. Add the Woulsy clock widget: long-press an empty area on your home screen > Widgets > Woulsy.'))])),
+      const SizedBox(height: 12),
+      GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(Icons.lock_outline, size: 40, color: Theme.of(context).colorScheme.primary), const SizedBox(height: 12), Text(id ? 'Layar kunci sistem' : 'System lock screen', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)), const SizedBox(height: 8), Text(id ? 'Android tidak mengizinkan aplikasi biasa mengganti atau mengedit layar kunci ketika HP terkunci. Layar kunci tetap diatur melalui Pengaturan HP. Woulsy hanya dapat menyediakan notifikasi alarm dan widget layar utama; tidak bisa mengganti layar PIN/sandi sistem.' : 'Regular Android apps cannot replace or edit the secure lock screen. Configure it in Android Settings. Woulsy can provide alarm notifications and a home-screen widget, but cannot replace the system PIN/password screen.'))])),
+    ]));
+  }
+}
+
+class _LiveDigitalTime extends StatefulWidget {
+  final double scale;
+  const _LiveDigitalTime({required this.scale});
+  @override State<_LiveDigitalTime> createState() => _LiveDigitalTimeState();
+}
+class _LiveDigitalTimeState extends State<_LiveDigitalTime> {
+  Timer? _timer;
+  @override void initState() { super.initState(); _timer = Timer.periodic(const Duration(seconds: 1), (_) { if (mounted) setState(() {}); }); }
+  @override void dispose() { _timer?.cancel(); super.dispose(); }
+  @override Widget build(BuildContext context) {
+    final s = context.watch<SettingsProvider>(); final now = DateTime.now();
+    var hour = now.hour; final suffix = hour >= 12 ? ' PM' : ' AM';
+    if (!s.hour24) { hour %= 12; if (hour == 0) hour = 12; }
+    final time = '${hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}${s.showSeconds ? ':${now.second.toString().padLeft(2, '0')}' : ''}${s.hour24 ? '' : suffix}';
+    return Text(time, style: TextStyle(fontSize: 50 * widget.scale, fontWeight: FontWeight.w800, color: s.clockAccent, fontFeatures: const [FontFeature.tabularFigures()]));
   }
 }

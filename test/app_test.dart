@@ -10,7 +10,7 @@ import 'package:woulsy/providers/settings_provider.dart';
 
 void main() {
   testWidgets('opens clock, alarm, stopwatch, and settings; stopwatch survives tab switch', (tester) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'permissions_intro_shown': true});
     tz.initializeTimeZones();
     await initializeDateFormatting('id');
     await tester.pumpWidget(MultiProvider(providers: [
